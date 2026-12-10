@@ -17,6 +17,7 @@ export interface Assignment {
   kind: "course" | "assessment";
 }
 export interface Doc {
+ image?:string|null;
   id: string;
   kind: string;
   title: string;

@@ -3,6 +3,7 @@ import { pathToFileURL } from "node:url";
 import { postgres, type Db } from "./db.ts";
 import { courseInput, createVersion } from "./curriculum.ts";
 export const demoIds = {
+  bianca: "10000000-0000-4000-8000-000000000006",
   employee: "10000000-0000-4000-8000-000000000001",
   trainer: "10000000-0000-4000-8000-000000000002",
   reviewer: "10000000-0000-4000-8000-000000000003",
@@ -22,6 +23,7 @@ export async function seed(db: Db) {
     for (const [key, id] of Object.entries(demoIds)) {
       const names: Record<string, string> = {
         employee: "Alex Rivera",
+        bianca: "Bianca Saunar",
         trainer: "Sam Lee",
         reviewer: "Morgan Cruz",
         editor: "Jo Tan",
@@ -107,6 +109,16 @@ export async function seed(db: Db) {
           kind === "announcement",
         ],
       );
+  });
+  await db.tx(async (tx) => {
+    await tx.rows(
+      "INSERT INTO people(id,oid,name,department) SELECT $1,$1,\'Bianca Saunar\',id FROM departments ORDER BY name LIMIT 1 ON CONFLICT(id) DO NOTHING",
+      [demoIds.bianca],
+    );
+    await tx.rows(
+      "INSERT INTO grants(person,role) VALUES($1,\'admin\') ON CONFLICT DO NOTHING",
+      [demoIds.bianca],
+    );
   });
 }
 if (

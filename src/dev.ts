@@ -45,7 +45,14 @@ app.post("/auth/demo", async (req, rep) => {
   );
   const { account } = z
     .object({
-      account: z.enum(["employee", "trainer", "reviewer", "editor", "system"]),
+      account: z.enum([
+        "employee",
+        "trainer",
+        "reviewer",
+        "editor",
+        "system",
+        "bianca",
+      ]),
     })
     .strict()
     .parse(req.body);

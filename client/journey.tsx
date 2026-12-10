@@ -30,6 +30,7 @@ import {
   type Assignment,
 } from "./types";
 import { Art, Empty } from "./ui";
+import { PublicationArt } from "./editorial";
 import { Trends } from "./trends";
 const moduleIcons = [ShieldCheck, FileText, KeyRound, MailCheck, UsersRound];
 function AdminOverview({ h }: { h: Home }) {
@@ -230,7 +231,35 @@ function Highlights({ h }: { h: Home }) {
         label: "Upcoming deadline",
       })),
   ];
-  const [index, I] = useState(0);
+  const [index, I] = useState(0),
+    [paused, Pause] = useState(false),
+    [interacting, Interact] = useState(false),
+    [reduced, Reduced] = useState(false);
+  useEffect(() => {
+    const query = matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () =>
+      Reduced(
+        query.matches || document.documentElement.dataset.motion === "reduce",
+      );
+    sync();
+    query.addEventListener("change", sync);
+    const observer = new MutationObserver(sync);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-motion"],
+    });
+    return () => {
+      query.removeEventListener("change", sync);
+      observer.disconnect();
+    };
+  }, []);
+  useEffect(() => {
+    if (paused || interacting || reduced || slides.length < 2) return;
+    const timer = setInterval(() => {
+      if (!document.hidden) I((v) => (v + 1) % slides.length);
+    }, 8000);
+    return () => clearInterval(timer);
+  }, [paused, interacting, reduced, slides.length]);
   const touch = useRef(0);
   if (!slides.length) return null;
   const selected = index % slides.length,
@@ -239,6 +268,12 @@ function Highlights({ h }: { h: Home }) {
   return (
     <section
       className="highlights"
+      onMouseEnter={() => Interact(true)}
+      onMouseLeave={() => Interact(false)}
+      onFocusCapture={() => Interact(true)}
+      onBlurCapture={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) Interact(false);
+      }}
       aria-label="Announcements and highlights"
       aria-roledescription="carousel"
       tabIndex={0}
@@ -259,7 +294,11 @@ function Highlights({ h }: { h: Home }) {
       <div className="highlight-stamp">
         <Megaphone size={24} />
       </div>
-      <div className="highlight-story" aria-live="polite">
+      <div
+        key={selected}
+        className="highlight-story"
+        aria-live={paused || interacting || reduced ? "polite" : "off"}
+      >
         <small>{v.label}</small>
         <a href={v.href}>
           <strong>{v.title}</strong>
@@ -268,6 +307,13 @@ function Highlights({ h }: { h: Home }) {
       </div>
       {slides.length > 1 && (
         <div className="carousel-controls">
+          <button
+            type="button"
+            onClick={() => Pause(!paused)}
+            aria-pressed={paused}
+          >
+            {paused ? "Resume rotation" : "Pause rotation"}
+          </button>
           <button
             className="icon"
             aria-label="Previous highlight"
@@ -360,7 +406,7 @@ export function Dashboard({ h }: { h: Home }) {
           </div>
           {articles.slice(0, 2).map((d, i) => (
             <a className="reading-row" href={"#read/" + d.id} key={d.id}>
-              <Art variant={i} />
+              <PublicationArt d={d} />
               <div>
                 <small className="category">{d.category}</small>
                 <h3>{d.title}</h3>

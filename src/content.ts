@@ -11,7 +11,7 @@ export const publication = z
   .object({
     kind: z.enum(["article", "announcement", "policy", "tip"]),
     title: z.string().trim().min(3).max(180),
-    summary: z.string().trim().min(3).max(600),
+    summary: z.string().trim().max(600).default(""),
     body: z.string().trim().min(3).max(40000),
     category: z.string().trim().min(1).max(80),
     owner_name: z.string().trim().min(1).max(100),
@@ -24,6 +24,7 @@ export const publication = z
     pinned: z.boolean().default(false),
     expires: z.iso.datetime().nullable().default(null),
     previous: z.uuid().optional(),
+    image: z.uuid().nullable().default(null),
   })
   .strict();
 const draft = publication.extend({
@@ -65,7 +66,7 @@ export function content(app: FastifyInstance, c: Context) {
   app.get("/api/home", async (req) => {
     const p = user(req);
     const docs = await c.db.rows(
-      `SELECT id,kind,title,summary,category,owner_name,revision,classification,publish_at,pinned,needs_ack,
+      `SELECT id,image,kind,title,summary,category,owner_name,revision,classification,publish_at,pinned,needs_ack,
       EXISTS(SELECT 1 FROM acknowledgments a WHERE a.publication=publications.id AND a.person=$2) acknowledged FROM publications WHERE ${visible} ORDER BY pinned DESC,publish_at DESC,title`,
       [p.department, p.id],
     );
@@ -104,7 +105,7 @@ export function content(app: FastifyInstance, c: Context) {
     const { id } = z.object({ id: z.uuid() }).parse(req.params);
     const p = user(req);
     const [doc] = await c.db.rows(
-      `SELECT id,title,summary,body,kind,category,owner_name,reference,classification,revision,publish_at,needs_ack,
+      `SELECT id,image,title,summary,body,kind,category,owner_name,reference,classification,revision,publish_at,needs_ack,
     EXISTS(SELECT 1 FROM acknowledgments WHERE publication=$2 AND person=$3) acknowledged FROM publications WHERE ${visible} AND id=$2`,
       [p.department, id, p.id],
     );
@@ -143,11 +144,21 @@ export function content(app: FastifyInstance, c: Context) {
       400,
       "Choose an authorized department for this classification.",
     );
+    if (v.image)
+      check(
+        (
+          await c.db.rows("SELECT id FROM publication_images WHERE id=$1", [
+            v.image,
+          ])
+        ).length,
+        400,
+        "Choose an uploaded image.",
+      );
     if (v.reference) safeLink(v.reference, c.hosts);
     return c.db.tx(async (tx) => {
       if (v.id) {
         const [saved] = await tx.rows(
-          "UPDATE publications SET title=$3,summary=$4,body=$5,category=$6,owner_name=$7,classification=$8,department=$9,reference=$10,needs_ack=$11,pinned=$12,expires=$13,edit_version=edit_version+1,saved_at=now(),author=$15 WHERE id=$1 AND edit_version=$2 AND status='Draft' AND kind=$14 RETURNING id,edit_version,saved_at",
+          "UPDATE publications SET title=$3,summary=$4,body=$5,category=$6,owner_name=$7,classification=$8,department=$9,reference=$10,needs_ack=$11,pinned=$12,expires=$13,edit_version=edit_version+1,saved_at=now(),author=$15,image=$16 WHERE id=$1 AND edit_version=$2 AND status='Draft' AND kind=$14 RETURNING id,edit_version,saved_at",
           [
             v.id,
             v.edit_version ?? 0,
@@ -164,6 +175,7 @@ export function content(app: FastifyInstance, c: Context) {
             v.expires,
             v.kind,
             p.id,
+            v.image,
           ],
         );
         check(
@@ -195,8 +207,8 @@ export function content(app: FastifyInstance, c: Context) {
         revision = n.n;
       }
       const [doc] = await tx.rows(
-        `INSERT INTO publications(family,revision,kind,title,summary,body,category,owner_name,classification,department,reference,needs_ack,pinned,author,expires)
-      VALUES(coalesce($1,gen_random_uuid()),$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) RETURNING id,edit_version,saved_at`,
+        `INSERT INTO publications(family,revision,kind,title,summary,body,category,owner_name,classification,department,reference,needs_ack,pinned,author,expires,image)
+      VALUES(coalesce($1,gen_random_uuid()),$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16) RETURNING id,edit_version,saved_at`,
         [
           family,
           revision,
@@ -213,6 +225,7 @@ export function content(app: FastifyInstance, c: Context) {
           v.pinned,
           p.id,
           v.expires,
+          v.image,
         ],
       );
       await audit(tx, p.id, "publication.draft", doc.id, req.id);

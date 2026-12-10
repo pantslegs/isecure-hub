@@ -1002,6 +1002,79 @@ export function VersionForm({
                       · {currentAsset.archived ? "Archived" : "Available"}
                     </p>
                     <VideoPreview asset={currentAsset.asset} />
+                    {model.kind === "course" && (
+                      <section className="media-module-actions">
+                        <h3>Add video to a course module</h3>
+                        <label>
+                          Destination module
+                          <select
+                            value={moduleIndex}
+                            onChange={(e) =>
+                              setModuleIndex(Number(e.target.value))
+                            }
+                          >
+                            {model.modules.map((mod, i) => (
+                              <option key={i} value={i}>
+                                {i + 1}. {mod.title || "Untitled module"}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                        <button
+                          type="button"
+                          disabled={
+                            currentAsset.archived ||
+                            !m ||
+                            m.lessons.length >= 20
+                          }
+                          onClick={() => {
+                            editModule({
+                              lessons: [
+                                ...m.lessons,
+                                {
+                                  ...lesson(),
+                                  title: currentAsset.title,
+                                  asset: currentAsset.asset,
+                                  seconds: currentAsset.seconds,
+                                },
+                              ],
+                            });
+                            setStatus(
+                              "Video added to the selected module draft. Add its transcript and save your changes.",
+                            );
+                          }}
+                        >
+                          Add selected video as a lesson
+                        </button>
+                        {m && (
+                          <div>
+                            <h3>Videos in {m.title || "this module"}</h3>
+                            {m.lessons.map((item, index) => (
+                              <div key={index} className="listrow">
+                                <span>{item.title || "Untitled lesson"}</span>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    if (
+                                      confirm(
+                                        "Remove this lesson from the module draft?",
+                                      )
+                                    )
+                                      editModule({
+                                        lessons: m.lessons.filter(
+                                          (_, j) => j !== index,
+                                        ),
+                                      });
+                                  }}
+                                >
+                                  Remove from module
+                                </button>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </section>
+                    )}
                     <button
                       type="button"
                       onClick={() => {
@@ -1044,7 +1117,7 @@ export function VersionForm({
                       await refresh();
                       setSelectedAsset(asset);
                       setStatus(
-                        "Scanned video and captions are ready to select in a lesson.",
+                        "Scanned video and captions are ready. Use Add selected video as a lesson to place it in your module.",
                       );
                     }}
                   />

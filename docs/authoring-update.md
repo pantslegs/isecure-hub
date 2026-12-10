@@ -1,0 +1,15 @@
+# Learning and publishing workspace update
+
+The application now uses a blue and slate palette with consistent primary actions, visible keyboard focus, status labels, and light and dark surfaces. My Training contains a course catalogue, completion views, lesson progress, badges and downloadable certificates.
+
+Announcements rotate every eight seconds. Rotation pauses during pointer or keyboard interaction, when the tab is hidden, when the employee selects Pause rotation, and when reduced motion is enabled. Manual previous and next controls remain available.
+
+Publication and course editors fill the available viewport. The publication body has a larger writing area. Summaries are optional and have a distinct section in preview. Administrators can add, replace or remove article heading pictures. JPEG, PNG and WebP uploads are limited to 4 MiB and 16 megapixels. The server decodes and re-encodes images to WebP, removes metadata and stores the result privately in PostgreSQL. Employee image retrieval requires an authorized published reference. Replacing or removing a picture changes the draft reference and preserves images referenced by historical revisions.
+
+Migration 007 changes publication approval to allow the submitting administrator to approve and schedule the same publication. Each action remains authorized and audited. Independent review can still be selected in administrator settings. Bianca Saunar is a development-only sample administrator added by the development seed, including for existing local databases. Select her name on the development sign-in screen. Production identities continue to come from the approved tenant and roster.
+
+Within a course editor, select a program, open Media library, select a video and its destination module, and add it as a lesson. The same screen lists module lessons and can remove them from the working draft. The outline editor provides metadata, transcripts, reordering, transfers, rules and preview. Save the draft and publish a new version to apply changes. Uploading new lesson videos continues to require configured private storage and a malware scanner. The development server displays this configuration dependency when these services are unavailable.
+
+Apply migration 007 with the schema-owner credential and reapply ops/grants.sql before starting the updated service. The image table requires SELECT and INSERT grants for the application role.
+
+Verification passed with strict TypeScript checks, an optimized client build, 19 domain/integration tests and five targeted Chrome browser scenarios. Tests cover image validation and employee access, adding and removing image references, optional summaries, Bianca's self-approval and scheduling, carousel timing and pause controls, module-specific video references, and the existing draft-persistence and display-preference workflows. Desktop, mobile and dark-theme layouts were inspected. The dependency audit reported no known vulnerabilities after selecting the patched image-processing release.

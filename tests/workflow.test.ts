@@ -12,6 +12,7 @@ import { appFor } from "../src/app.ts";
 import { hash, type Context } from "../src/auth.ts";
 import { tick } from "../src/worker.ts";
 import { randomBytes, randomUUID } from "node:crypto";
+import sharp from "sharp";
 let db: Store,
   app: FastifyInstance,
   folder: string,
@@ -273,8 +274,8 @@ test("all five modules, failure, retry, final, certificate and persisted reporti
   assert.equal(home.certificates[0].revision, 1);
   const report = (await req("reviewer", "/api/admin/report")).json();
   assert.equal(report.completed, 1);
-  assert.equal(report.eligible, 5);
-  assert.equal(report.assigned, 10);
+  assert.equal(report.eligible, 6);
+  assert.equal(report.assigned, 12);
   const csv = await req("reviewer", "/api/admin/report.csv");
   assert.equal(csv.statusCode, 200);
   assert.match(csv.body, /first_score/);
@@ -457,4 +458,84 @@ test("training drafts preserve published versions and reject stale edits", async
   assert.ok(latest.revision > original.revision);
   assert.equal(latest.title, definition.title);
   assert.notEqual(original.title, latest.title);
+});
+
+test("Bianca can upload a heading picture and approve and schedule her own publication without a summary", async () => {
+  const bytes = await sharp({
+    create: { width: 24, height: 24, channels: 3, background: "#345daa" },
+  })
+    .png()
+    .toBuffer();
+  assert.equal(
+    (
+      await req("employee", "/api/admin/publication-images", {
+        data: bytes.toString("base64"),
+      })
+    ).statusCode,
+    403,
+  );
+  assert.equal(
+    (
+      await req("bianca", "/api/admin/publication-images", {
+        data: Buffer.from("<svg></svg>").toString("base64"),
+      })
+    ).statusCode,
+    400,
+  );
+  const image = await req("bianca", "/api/admin/publication-images", {
+    data: bytes.toString("base64"),
+  });
+  assert.equal(image.statusCode, 200, image.body);
+  const picture = image.json().id;
+  assert.equal(
+    (await req("employee", "/api/publication-images/" + picture)).statusCode,
+    404,
+  );
+  const publication = {
+    kind: "article",
+    title: "Bianca awareness article",
+    body: "Verify the request using an established contact channel.",
+    category: "Awareness",
+    owner_name: "Bianca Saunar",
+    image: picture,
+  };
+  const saved = await req("bianca", "/api/admin/content", publication);
+  assert.equal(saved.statusCode, 200, saved.body);
+  const id = saved.json().id;
+  const removed = await req("bianca", "/api/admin/content", {
+    ...publication,
+    id,
+    edit_version: saved.json().edit_version,
+    image: null,
+  });
+  assert.equal(removed.statusCode, 200, removed.body);
+  const restored = await req("bianca", "/api/admin/content", {
+    ...publication,
+    id,
+    edit_version: removed.json().edit_version,
+  });
+  assert.equal(restored.statusCode, 200, restored.body);
+  for (const action of ["submit", "approve"]) {
+    const response = await req(
+      "bianca",
+      "/api/admin/content/" + id + "/state",
+      { action },
+    );
+    assert.equal(response.statusCode, 200, response.body);
+  }
+  const scheduled = await req("bianca", "/api/admin/content/" + id + "/state", {
+    action: "schedule",
+    when: new Date(Date.now() + 3600000).toISOString(),
+  });
+  assert.equal(scheduled.statusCode, 200, scheduled.body);
+  await db.rows("UPDATE publications SET publish_at=now() WHERE id=$1", [id]);
+  await db.rows("UPDATE jobs SET run_at=now() WHERE publication=$1", [id]);
+  await tick(db);
+  const content = await req("employee", "/api/content/" + id);
+  assert.equal(content.statusCode, 200);
+  assert.equal(content.json().summary, "");
+  assert.equal(content.json().image, picture);
+  const served = await req("employee", "/api/publication-images/" + picture);
+  assert.equal(served.statusCode, 200);
+  assert.equal(served.headers["content-type"], "image/webp");
 });

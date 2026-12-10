@@ -585,12 +585,29 @@ export function Admin({ h, reload }: { h: Home; reload: () => Promise<void> }) {
         </form>
       )}
       {modal && (
-        <Modal title={modal} close={closeEditor}>
+        <Modal
+          title={modal}
+          close={closeEditor}
+          wide={[
+            "Draft publication",
+            "Create version",
+            "Preview revision",
+          ].includes(modal)}
+        >
           {err && <p role="alert">{err}</p>}
           {modal === "Preview revision" && source && (
             <>
               <h3>{source.title}</h3>
-              <p>{source.summary}</p>
+              {source.image && (
+                <img
+                  className="publication-picture"
+                  alt=""
+                  src={"/api/publication-images/" + source.image}
+                />
+              )}
+              {source.summary && (
+                <p className="publication-summary">{source.summary}</p>
+              )}
               <p className="prose">{source.body}</p>
             </>
           )}
@@ -601,6 +618,10 @@ export function Admin({ h, reload }: { h: Home; reload: () => Promise<void> }) {
               saved={load}
               dirty={Dirty}
               discard={closeEditor}
+              submitted={() => {
+                Dirty(false);
+                M("");
+              }}
             />
           )}
           {modal === "Upload lesson media" && (

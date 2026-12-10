@@ -18,3 +18,4 @@ GRANT INSERT,UPDATE ON worker_state TO hub_worker;
 GRANT SELECT ON trend_baseline,trend_roster,trend_assignments TO hub_app;
 GRANT INSERT,UPDATE ON course_drafts,media_archives TO hub_app;
 GRANT SELECT ON programs TO hub_worker;
+GRANT SELECT,INSERT ON publication_images TO hub_app;

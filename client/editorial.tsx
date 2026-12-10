@@ -9,12 +9,23 @@ import {
 } from "lucide-react";
 import { api, date, type Doc, type Home } from "./types";
 import { Art, Empty, Intro } from "./ui";
+export function PublicationArt({ d }: { d: Doc }) {
+  return d.image ? (
+    <img
+      className="publication-picture"
+      src={"/api/publication-images/" + d.image}
+      alt=""
+    />
+  ) : (
+    <Art variant={artFor(d)} />
+  );
+}
 export const artFor = (d: Doc) =>
   /phish|threat|mail|request/i.test(d.category + " " + d.title) ? 0 : 1;
 function Story({ d }: { d: Doc }) {
   return (
     <a className="reading-row" href={"#read/" + d.id}>
-      <Art variant={artFor(d)} />
+      <PublicationArt d={d} />
       <div>
         <small className="category">{d.category}</small>
         <h3>{d.title}</h3>
@@ -87,7 +98,7 @@ export function Library({ h, kind }: { h: Home; kind: string }) {
       {kind === "article" && feature ? (
         <>
           <a className="featured-story" href={"#read/" + feature.id}>
-            <Art variant={artFor(feature)} />
+            <PublicationArt d={feature} />
             <div>
               <small className="category">
                 Featured article · {feature.category}
@@ -254,7 +265,7 @@ export function Reader({
         {Math.max(1, Math.ceil((d.body ?? "").split(/\s+/).length / 200))} min
         read
       </p>
-      {article && <Art variant={artFor(d)} />}
+      {article && <PublicationArt d={d} />}
       <small>
         Version {d.revision} · {d.classification}
       </small>

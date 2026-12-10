@@ -43,6 +43,7 @@ import {
   type Assignment,
 } from "./types";
 import { Brand, Emblem, Art, Empty, Intro, Modal } from "./ui";
+import { LearningCampus } from "./lms";
 import { Learning } from "./training";
 import { Admin } from "./manage";
 import "./style.css";
@@ -52,6 +53,7 @@ import { Settings, usePrefs } from "./preferences";
 import { Dashboard } from "./journey";
 import { Library, Reader } from "./editorial";
 import { Trends } from "./trends";
+import "./experience.css";
 function Login({
   local,
   onLogin,
@@ -123,6 +125,7 @@ function Login({
                 onChange={(e) => setAccount(e.target.value)}
               >
                 <option value="employee">Alex Rivera · Employee</option>
+                <option value="bianca">Bianca Saunar · Administrator</option>
                 <option value="trainer">Sam Lee · Administrator</option>
                 <option value="editor">Jo Tan · Administrator</option>
                 <option value="reviewer">Morgan Cruz · Administrator</option>
@@ -317,7 +320,9 @@ function App() {
             <Learning id={id} reload={reload} />
           ) : page === "read" ? (
             <Reader id={id} h={h} reload={reload} />
-          ) : ["training", "assessments"].includes(page) ? (
+          ) : page === "training" ? (
+            <LearningCampus h={h} />
+          ) : ["assessments"].includes(page) ? (
             <>
               <Intro title={label} />
               <div className="stack">

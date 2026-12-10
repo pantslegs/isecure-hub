@@ -12,12 +12,14 @@ export function PublicationEditor({
   saved,
   dirty,
   discard,
+  submitted,
 }: {
   source?: Revision;
   departments: { id: string; name: string }[];
   saved: () => Promise<void>;
   dirty: (v: boolean) => void;
   discard: () => void;
+  submitted: () => void;
 }) {
   const existing = source?.status === "Draft";
   const [id, I] = useState(existing ? source.id : undefined),
@@ -27,11 +29,14 @@ export function PublicationEditor({
     [busy, B] = useState(false),
     [preview, P] = useState(false);
   const [kind, K] = useState(source?.kind ?? "article");
+  const [image, Image] = useState(source?.image ?? null),
+    [imageBusy, ImageBusy] = useState(false);
   const form = useRef<HTMLFormElement>(null);
   function values() {
     const f = new FormData(form.current!);
     return {
       kind: f.get("kind"),
+      image,
       title: f.get("title"),
       summary: f.get("summary"),
       body: f.get("body"),
@@ -74,6 +79,7 @@ export function PublicationEditor({
   }
   return (
     <form
+      className="publication-editor"
       ref={form}
       onChange={() => {
         dirty(true);
@@ -101,7 +107,7 @@ export function PublicationEditor({
           {
             {
               title: "Title",
-              summary: "Summary",
+              summary: "Summary (optional)",
               category: "Category",
               owner_name: "Document owner",
             }[k]
@@ -111,8 +117,65 @@ export function PublicationEditor({
       ))}
       <label>
         Body
-        <textarea rows={8} name="body" defaultValue={source?.body} />
+        <textarea rows={20} name="body" defaultValue={source?.body} />
       </label>
+      <fieldset className="publication-image-editor">
+        <legend>Article thumbnail and heading picture</legend>
+        {image && (
+          <img
+            className="publication-picture"
+            alt="Current article picture"
+            src={"/api/publication-images/" + image}
+          />
+        )}
+        <label>
+          {image ? "Change picture" : "Add picture"}
+          <input
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            disabled={imageBusy}
+            onChange={async (e) => {
+              const file = e.target.files?.[0];
+              if (!file) return;
+              ImageBusy(true);
+              try {
+                if (file.size > 4194304)
+                  throw Error("Choose an image up to 4 MiB.");
+                const data = await new Promise<string>((ok, fail) => {
+                  const r = new FileReader();
+                  r.onload = () => ok(String(r.result).split(",")[1]);
+                  r.onerror = () => fail(Error("Image could not be read."));
+                  r.readAsDataURL(file);
+                });
+                const result = await api<{ id: string }>(
+                  "/api/admin/publication-images",
+                  { data },
+                );
+                Image(result.id);
+                dirty(true);
+                M("Picture uploaded. Save the draft to apply it.");
+              } catch (err) {
+                M((err as Error).message);
+              } finally {
+                ImageBusy(false);
+                e.target.value = "";
+              }
+            }}
+          />
+        </label>
+        {image && (
+          <button
+            type="button"
+            onClick={() => {
+              Image(null);
+              dirty(true);
+            }}
+          >
+            Remove picture
+          </button>
+        )}
+        {imageBusy && <p role="status">Uploading picture…</p>}
+      </fieldset>
       <label>
         Classification
         <select
@@ -166,7 +229,7 @@ export function PublicationEditor({
         Require policy acknowledgment
       </label>
       <div className="actions">
-        <button disabled={busy} className="primary">
+        <button disabled={busy || imageBusy} className="primary">
           {busy ? "Saving…" : "Save draft"}
         </button>
         <button type="button" onClick={() => P(!preview)}>
@@ -174,7 +237,7 @@ export function PublicationEditor({
         </button>
         <button
           type="button"
-          disabled={busy}
+          disabled={busy || imageBusy}
           onClick={async () => {
             const key = await save();
             if (key)
@@ -183,7 +246,7 @@ export function PublicationEditor({
                   action: "submit",
                 });
                 await saved();
-                discard();
+                submitted();
               } catch (e) {
                 M((e as Error).message);
               }
@@ -200,7 +263,16 @@ export function PublicationEditor({
       {preview && (
         <article>
           <h2>{String(values().title || "Untitled draft")}</h2>
-          <p>{String(values().summary)}</p>
+          {image && (
+            <img
+              className="publication-picture"
+              src={"/api/publication-images/" + image}
+              alt="Article preview"
+            />
+          )}
+          {values().summary && (
+            <p className="publication-summary">{String(values().summary)}</p>
+          )}
           <div className="prose">{String(values().body)}</div>
         </article>
       )}

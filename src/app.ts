@@ -7,6 +7,7 @@ import { audit } from "./db.ts";
 import { security, type Context } from "./auth.ts";
 import { Problem } from "./rules.ts";
 import { learning } from "./learning.ts";
+import { publicationImages } from "./publication-images.ts";
 import { content } from "./content.ts";
 import { definitions } from "./definitions.ts";
 import { operations } from "./operations.ts";
@@ -36,6 +37,7 @@ export async function appFor(c: Context, frontend = true) {
   app.get("/auth/mode", () => ({ local: c.local }));
   learning(app, c);
   content(app, c);
+  publicationImages(app, c);
   administration(app, c);
   settingsDefaults(app, c);
   trends(app, c);

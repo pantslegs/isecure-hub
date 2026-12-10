@@ -58,7 +58,9 @@ export function Modal({
   title,
   close,
   children,
+  wide = false,
 }: {
+  wide?: boolean;
   title: string;
   close: () => void;
   children: ReactNode;
@@ -76,6 +78,7 @@ export function Modal({
   return (
     <dialog
       ref={ref}
+      className={wide ? "wide-editor" : undefined}
       aria-label={title}
       onCancel={(e) => {
         e.preventDefault();

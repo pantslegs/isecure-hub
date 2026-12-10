@@ -20,7 +20,7 @@ export async function preferences(db: Db) {
         pass: 80,
         watch: 90,
         tries: 6,
-        review: "independent",
+        review: "single-admin",
         brand: "iSupport Worldwide",
       };
 }

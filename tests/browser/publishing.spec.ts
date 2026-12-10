@@ -36,7 +36,7 @@ test("partial article survives refresh and sign-in, rejects stale writes, and pu
   await page.goto("/#admin/content");
   await row.getByRole("button", { name: "Edit draft" }).click();
   await page
-    .getByLabel("Summary", { exact: true })
+    .getByLabel("Summary (optional)", { exact: true })
     .fill("Approved example summary");
   await page.getByLabel("Document owner").fill("Training team");
   await page.getByLabel("Category", { exact: true }).fill("Awareness");
