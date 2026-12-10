@@ -2,6 +2,8 @@
 
 An employee security awareness workspace for iSupport Worldwide. Think. Spot. Secure.
 
+A corporate project for ISMS training requirement for ISO/IEC 27001:2022.
+
 ## Run locally
 
 Use Node.js 24 LTS and pnpm 11.25.0. From this directory run:
