@@ -1,0 +1,372 @@
+[
+  {
+    "title": "Information security foundations",
+    "overview": "Development sample. Explain the purpose of an information security management system and distinguish confidentiality, integrity, and availability in daily work.",
+    "lessons": [
+      {
+        "title": "How an ISMS supports daily work",
+        "asset": "lesson-1-1.webm",
+        "transcript": "Development sample. Silent visual lesson.\n\nStart with the work. A support team keeps client contact details so it can resolve requests. Which people rely on that information, and what would happen if it were lost or changed?\n\nIdentify a risk. An information security management system (ISMS) brings people, processes, and controls together to manage risks. Start by identifying the information, its owner, and what could go wrong.\n\nChoose a control. In this example, restricting the contact list to assigned support staff reduces the chance of disclosure. The owner reviews who needs access as teams change.\n\nCheck and improve. If a former team member still has access, report the gap using an approved channel. The owner can correct the access and review how the team handles transfers."
+      },
+      {
+        "title": "Confidentiality, integrity and availability",
+        "asset": "lesson-1-2.webm",
+        "transcript": "Development sample. Silent visual lesson.\n\nWho can see it?. Confidentiality means only authorized people can access information. Check who a sharing link includes before you send a client file.\n\nCan you rely on it?. Integrity means information remains accurate and protected against unauthorized changes. Verify an unexpected change to a payment record through a trusted channel.\n\nCan you use it?. Availability means authorized people can use information when they need it. A tested recovery process helps a team restore service after an interruption.\n\nApply all three. Imagine a shift handover. Share the current, accurate record with the incoming authorized team and ensure the team can open it when work begins."
+      }
+    ],
+    "quiz": [
+      {
+        "prompt": "What is the purpose of an ISMS?",
+        "options": [
+          "Manage information security risks and improve controls over time",
+          "Give everyone access to the same records",
+          "Store every business file in one folder"
+        ],
+        "correct": 0
+      },
+      {
+        "prompt": "A payment record was changed without authorization. Which property is most directly affected?",
+        "options": [
+          "Availability",
+          "Integrity",
+          "Confidentiality"
+        ],
+        "correct": 1
+      }
+    ],
+    "final": [
+      {
+        "prompt": "A former teammate can still open a client list. What should you do?",
+        "options": [
+          "Wait for the next team survey",
+          "Report the access gap through an approved channel",
+          "Move the list to a personal account"
+        ],
+        "correct": 1
+      },
+      {
+        "prompt": "Which control primarily supports confidentiality?",
+        "options": [
+          "Limiting a client folder to staff who need it",
+          "Scheduling a service recovery drill",
+          "Checking a calculation for accuracy"
+        ],
+        "correct": 0
+      },
+      {
+        "prompt": "A restore exercise confirms employees can retrieve records after an outage. Which property does this support?",
+        "options": [
+          "Integrity",
+          "Confidentiality",
+          "Availability"
+        ],
+        "correct": 2
+      },
+      {
+        "prompt": "A payment instruction changes unexpectedly. What best protects integrity?",
+        "options": [
+          "Use the newest instruction immediately",
+          "Verify the change using an independently trusted contact method",
+          "Make the record accessible to more people"
+        ],
+        "correct": 1
+      }
+    ]
+  },
+  {
+    "title": "Classification, privacy and data handling",
+    "overview": "Development sample. Use classification guidance to choose suitable recipients and channels, minimize shared information, and respond to accidental disclosure.",
+    "lessons": [
+      {
+        "title": "Classify before you share",
+        "asset": "lesson-2-1.webm",
+        "transcript": "Development sample. Silent visual lesson.\n\nLook at the contents. A spreadsheet for a client meeting includes contact details and internal notes. A harmless filename tells you little about how carefully the contents need to be handled.\n\nFind the guidance. Check the information owner's instructions and current classification guidance. Confirm the intended purpose, authorized audience, and permitted sharing channel.\n\nResolve uncertainty. If a label is missing or unclear, pause the share. Ask the owner or designated security contact to confirm the appropriate handling.\n\nCheck the destination. A restricted folder can still be shared with the wrong person. Review link permissions, the actual recipients, and the information visible in the document."
+      },
+      {
+        "title": "Share only what is needed",
+        "asset": "lesson-2-2.webm",
+        "transcript": "Development sample. Silent visual lesson.\n\nDefine the task. A colleague needs a count of open requests by department. Individual customer names and contact details do not contribute to that task.\n\nReduce the data. Provide the department totals through an approved channel. Before sending a spreadsheet, check hidden sheets, comments, and old versions for unnecessary personal details.\n\nReview the recipients. Check the full recipient list and any existing link access. Similar names and automatic address suggestions can direct information to the wrong person.\n\nAct on a mistake. If personal data reaches an unintended recipient, report the facts promptly through the approved process. Follow authorized containment instructions and preserve relevant details."
+      }
+    ],
+    "quiz": [
+      {
+        "prompt": "An internal file has no classification label. What should you do before sharing it externally?",
+        "options": [
+          "Treat it as public",
+          "Confirm the permitted handling with the owner",
+          "Rely on the filename"
+        ],
+        "correct": 1
+      },
+      {
+        "prompt": "A colleague needs department totals only. What is the most appropriate response?",
+        "options": [
+          "Send the full source workbook",
+          "Send a screenshot of all customer rows",
+          "Share the necessary totals through an approved channel"
+        ],
+        "correct": 2
+      }
+    ],
+    "final": [
+      {
+        "prompt": "Which factor should guide access to a client document?",
+        "options": [
+          "The convenience of an open link",
+          "The number of people on a team",
+          "The authorized audience and business purpose"
+        ],
+        "correct": 2
+      },
+      {
+        "prompt": "Before sending a spreadsheet extract, which check helps prevent accidental disclosure?",
+        "options": [
+          "Review hidden sheets and comments for extra data",
+          "Shorten the filename",
+          "Change the font on visible cells"
+        ],
+        "correct": 0
+      },
+      {
+        "prompt": "You discover a contact file went to the wrong person. What should happen next?",
+        "options": [
+          "Wait until the recipient opens the file",
+          "Promptly report the disclosure through the approved process",
+          "Delete your copy and take no further action"
+        ],
+        "correct": 1
+      },
+      {
+        "prompt": "Which action best reduces a mistaken-recipient risk?",
+        "options": [
+          "Trust the first suggested address",
+          "Send the file to the whole department",
+          "Review full addresses and link permissions before sending"
+        ],
+        "correct": 2
+      }
+    ]
+  },
+  {
+    "title": "Account and device protection",
+    "overview": "Development sample. Protect sign-in credentials, handle unexpected MFA prompts, and choose appropriate actions when working with company-managed devices.",
+    "lessons": [
+      {
+        "title": "Protect your account",
+        "asset": "lesson-3-1.webm",
+        "transcript": "Development sample. Silent visual lesson.\n\nKeep credentials separate. Using one password for several services means a compromise at one service can affect the others. Use unique credentials and approved sign-in tools.\n\nVerify the prompt. Multifactor authentication adds another check to sign-in. Approve a request only when you initiated the sign-in and the details match your activity.\n\nDecline the unexpected. An unsolicited approval prompt can indicate someone else is trying to use your account. Decline it and report the time and affected account through an approved channel.\n\nKeep codes private. A one-time code can authorize a sign-in. If someone asks for a password or code, end the exchange and contact support through a known, approved route."
+      },
+      {
+        "title": "Work safely on managed devices",
+        "asset": "lesson-3-2.webm",
+        "transcript": "Development sample. Silent visual lesson.\n\nStep away safely. Before stepping away from a shared space, lock the screen. Keep the device under physical control while travelling or moving between meetings.\n\nUse approved software. A new tool may request access to work files. Check the approved software process before installing it or transferring company data into it.\n\nKeep protections active. Apply updates using approved company processes. If a security control interrupts a legitimate task, ask support for a supported way to complete the work.\n\nReport a missing device. Report a missing work device promptly through the approved incident channel. Provide the last known location and time. Follow the response team's instructions."
+      }
+    ],
+    "quiz": [
+      {
+        "prompt": "Your phone shows an MFA request while you are not signing in. What should you do?",
+        "options": [
+          "Approve it to clear the notification",
+          "Decline it and report the unexpected request",
+          "Send the approval to a coworker"
+        ],
+        "correct": 1
+      },
+      {
+        "prompt": "A colleague recommends an unfamiliar file-sharing app for work. What is the best next step?",
+        "options": [
+          "Check the approved software and data-handling process",
+          "Install it using a personal account",
+          "Upload a client file to see how it works"
+        ],
+        "correct": 0
+      }
+    ],
+    "final": [
+      {
+        "prompt": "Why use unique credentials for different services?",
+        "options": [
+          "It removes the need to lock a device",
+          "It guarantees a service is legitimate",
+          "It limits the effect of a compromised credential"
+        ],
+        "correct": 2
+      },
+      {
+        "prompt": "Someone claiming to be support asks for a one-time code. What should you do?",
+        "options": [
+          "End the exchange and verify using a known support contact",
+          "Provide only the last few digits first",
+          "Send the code after confirming the caller's display name"
+        ],
+        "correct": 0
+      },
+      {
+        "prompt": "You need to leave a managed laptop at your desk briefly. What protects the active session?",
+        "options": [
+          "Dimming the display",
+          "Locking the screen",
+          "Closing the messaging app"
+        ],
+        "correct": 1
+      },
+      {
+        "prompt": "Endpoint protection blocks a work task. How should you proceed?",
+        "options": [
+          "Disable it for the afternoon",
+          "Move the task to an unapproved device",
+          "Ask approved support for a supported resolution"
+        ],
+        "correct": 2
+      }
+    ]
+  },
+  {
+    "title": "Recognizing threats and social engineering",
+    "overview": "Development sample. Recognize pressure and impersonation in messages, verify unusual requests independently, and respond safely to suspicious files or device behavior.",
+    "lessons": [
+      {
+        "title": "Pause on an unexpected request",
+        "asset": "lesson-4-1.webm",
+        "transcript": "Development sample. Silent visual lesson.\n\nRecognize the pressure. A message claiming to come from a manager requests an urgent change to a payment destination. Urgency and authority can discourage normal verification.\n\nExamine the request. Check the actual sender address, the requested action, and whether the request fits the usual process. A familiar logo or display name alone does not establish identity.\n\nVerify independently. Use a contact method you already trust, such as the approved directory. A phone number supplied inside the suspicious request may lead back to its sender.\n\nReport the concern. Leave suspicious links and attachments unopened. Report the message through the approved channel so responders can assess it and advise others when appropriate."
+      },
+      {
+        "title": "Respond to suspicious files",
+        "asset": "lesson-4-2.webm",
+        "transcript": "Development sample. Silent visual lesson.\n\nNotice the mismatch. An unexpected document asks you to change a security setting to read it. Treat the unusual instruction as a reason to pause, even if the filename looks familiar.\n\nProtect the device. Keep protective settings in place. Ask the purported sender through a trusted contact method whether the file was expected before taking further action.\n\nRecord what happened. If you already interacted with the file, stop interacting. Note what you opened, the approximate time, and any message displayed. Report it promptly.\n\nFollow response guidance. Follow the response team's approved containment instructions. Preserve relevant evidence and avoid running unfamiliar cleanup tools that could change it."
+      }
+    ],
+    "quiz": [
+      {
+        "prompt": "Which detail best supports independent verification of a surprising request?",
+        "options": [
+          "A phone number in the unexpected message",
+          "A familiar-looking signature",
+          "A contact method from the approved directory"
+        ],
+        "correct": 2
+      },
+      {
+        "prompt": "An unexpected attachment requests weaker security settings. What should you do?",
+        "options": [
+          "Keep the settings in place and verify through a trusted contact",
+          "Change the settings briefly",
+          "Forward the attachment to coworkers to test it"
+        ],
+        "correct": 0
+      }
+    ],
+    "final": [
+      {
+        "prompt": "A message uses a familiar executive's display name. What does that alone establish?",
+        "options": [
+          "The request has formal approval",
+          "The sender's identity still needs verification",
+          "The attachment has been checked"
+        ],
+        "correct": 1
+      },
+      {
+        "prompt": "A caller pressures you to skip the regular payment approval. What response is appropriate?",
+        "options": [
+          "Follow the normal verification and approval process",
+          "Approve a smaller payment first",
+          "Use the caller's urgency as confirmation"
+        ],
+        "correct": 0
+      },
+      {
+        "prompt": "You opened a suspicious attachment. Which details help responders?",
+        "options": [
+          "Your password and one-time code",
+          "Unrelated private messages",
+          "The file, approximate interaction time, and observed behavior"
+        ],
+        "correct": 2
+      },
+      {
+        "prompt": "Why avoid unapproved cleanup tools after suspicious activity?",
+        "options": [
+          "They always require a purchase",
+          "They can change evidence needed for response",
+          "They make the incident impossible to report"
+        ],
+        "correct": 1
+      }
+    ]
+  },
+  {
+    "title": "Incident reporting and security culture",
+    "overview": "Development sample. Recognize plausible incidents, prepare a factual report through the approved Lighthouse destination, and support colleagues who raise concerns.",
+    "lessons": [
+      {
+        "title": "Recognize and record an incident",
+        "asset": "lesson-5-1.webm",
+        "transcript": "Development sample. Silent visual lesson.\n\nNotice the signal. A lost work device, unexpected sign-in, suspicious email, or accidental disclosure can justify a report. You can raise a concern before you know its cause.\n\nRecord observations. Capture the approximate time, affected device or account, and what you observed. Separate observations from guesses so responders can assess the situation.\n\nLimit disclosure. Share relevant facts with the response team through the approved channel. Keep passwords, one-time codes, and unnecessary personal data out of the report.\n\nPreserve evidence. Retain the original message or device state as instructed. Avoid sharing evidence widely or investigating other people's accounts on your own."
+      },
+      {
+        "title": "Report through Lighthouse",
+        "asset": "lesson-5-2.webm",
+        "transcript": "Development sample. Silent visual lesson.\n\nLocate the approved route. Use the organization's verified Lighthouse destination for security reporting. In iSecure Hub, Help & Security Reporting provides the configured reporting link.\n\nHandle missing setup. If the destination is unavailable, use a separately verified corporate security contact. Avoid guessing an address or sending incident details to an unverified site.\n\nMake the report useful. Describe what happened, when it happened, what may be affected, and actions already taken. Use the approved incident system for the facts and any requested evidence.\n\nSupport a reporting culture. Thank colleagues who report mistakes or uncertainty. Early factual reporting gives the response team time to assess the risk and coordinate the next steps."
+      }
+    ],
+    "quiz": [
+      {
+        "prompt": "When should a lost work device be reported?",
+        "options": [
+          "After proving someone accessed it",
+          "Promptly through the approved incident channel",
+          "After the next annual review"
+        ],
+        "correct": 1
+      },
+      {
+        "prompt": "Which detail belongs in an initial incident report?",
+        "options": [
+          "The approximate time and what you observed",
+          "Your password for verification",
+          "An unverified accusation"
+        ],
+        "correct": 0
+      }
+    ],
+    "final": [
+      {
+        "prompt": "Where should an employee enter security incident details when Lighthouse is configured?",
+        "options": [
+          "In a training quiz comment",
+          "In a shared employee announcement",
+          "In the approved Lighthouse reporting system"
+        ],
+        "correct": 2
+      },
+      {
+        "prompt": "The Lighthouse link is unavailable. How can you find an appropriate reporting route?",
+        "options": [
+          "Choose the first similarly named website",
+          "Use a separately verified corporate security contact",
+          "Ask an unfamiliar sender for a link"
+        ],
+        "correct": 1
+      },
+      {
+        "prompt": "Which description helps responders distinguish evidence from assumptions?",
+        "options": [
+          "I saw an unexpected sign-in prompt at 10:20 and declined it",
+          "A particular person definitely stole my account",
+          "Every device in the office is compromised"
+        ],
+        "correct": 0
+      },
+      {
+        "prompt": "A coworker says they may have sent a file to the wrong person. How can you help?",
+        "options": [
+          "Ask them to conceal the mistake",
+          "Share the recipient's details broadly",
+          "Encourage a prompt factual report through the approved channel"
+        ],
+        "correct": 2
+      }
+    ]
+  }
+]

@@ -1,0 +1,44 @@
+{
+  "name": "isecure-hub",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.25.0",
+  "engines": {
+    "node": ">=24.12 <25"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "start": "node src/server.ts",
+    "build": "tsc --noEmit && vite build --configLoader native",
+    "migrate": "node --env-file-if-exists=.env src/migrate.ts",
+    "seed": "node --env-file-if-exists=.env src/seed.ts",
+    "worker": "node --env-file-if-exists=.env src/worker.ts",
+    "test": "node --test --test-concurrency=1 tests/*.test.ts",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1175.0",
+    "@fastify/cookie": "^11",
+    "fastify": "^5",
+    "lucide-react": "latest",
+    "openid-client": "^6",
+    "pdfkit": "^0.21.0",
+    "pg": "^8",
+    "react": "^19",
+    "react-dom": "^19",
+    "zod": "^4"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.3.0",
+    "@playwright/test": "^1.60.0",
+    "@types/node": "^24",
+    "@types/pdfkit": "^0.17.7",
+    "@types/pg": "^8",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "prettier": "^3.10.1",
+    "typescript": "~5.9.0",
+    "vite": "^7"
+  }
+}
