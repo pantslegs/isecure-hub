@@ -32,7 +32,7 @@
     "zod": "^4"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "^0.3.0",
+    "@electric-sql/pglite": "^0.6.2",
     "@playwright/test": "^1.60.0",
     "@types/node": "^24",
     "@types/pdfkit": "^0.17.7",
