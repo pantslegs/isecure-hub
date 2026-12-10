@@ -3,6 +3,7 @@ import type { FastifyInstance } from "fastify";
 import { audit, type Db } from "./db.ts";
 import { user, type Context } from "./auth.ts";
 import { allowed, check, safeLink } from "./rules.ts";
+import { preferences } from "./defaults.ts";
 import { assignedSQL } from "./learning.ts";
 export const visible =
   "status='Published' AND publish_at<=now() AND (expires IS NULL OR expires>now()) AND (department IS NULL OR department=$1)";
@@ -25,6 +26,15 @@ export const publication = z
     previous: z.uuid().optional(),
   })
   .strict();
+const draft = publication.extend({
+  title: z.string().trim().max(180).default(""),
+  summary: z.string().trim().max(600).default(""),
+  body: z.string().trim().max(40000).default(""),
+  owner_name: z.string().trim().max(100).default(""),
+  category: z.string().trim().max(80).default(""),
+  id: z.uuid().optional(),
+  edit_version: z.number().int().positive().optional(),
+});
 export async function publish(tx: Db, id: string) {
   const [p] = await tx.rows(
     "SELECT family,revision FROM publications WHERE id=$1 AND status IN ('Scheduled','Approved') FOR UPDATE",
@@ -71,7 +81,18 @@ export function content(app: FastifyInstance, c: Context) {
       "SELECT value FROM settings WHERE key='lighthouse'",
     );
     return {
-      person: { name: p.name, roles: p.roles },
+      person: {
+        id: p.id,
+        name: p.name,
+        roles: p.roles,
+        ...(
+          await c.db.rows(
+            "SELECT d.name department,u.corporate_email email FROM people u LEFT JOIN departments d ON d.id=u.department WHERE u.id=$1",
+            [p.id],
+          )
+        )[0],
+      },
+      brand: (await preferences(c.db)).brand,
       local: c.local,
       enrollments,
       docs,
@@ -110,12 +131,12 @@ export function content(app: FastifyInstance, c: Context) {
   });
   app.post("/api/admin/content", async (req) => {
     const p = user(req, "author"),
-      v = publication.parse(req.body);
+      v = draft.parse(req.body);
     if (v.kind === "policy")
       check(
         allowed(p.roles, "publish"),
         403,
-        "Policy administration requires compliance access.",
+        "Policy administration requires Administrator access.",
       );
     check(
       ["Internal", "Public"].includes(v.classification) || v.department,
@@ -124,6 +145,35 @@ export function content(app: FastifyInstance, c: Context) {
     );
     if (v.reference) safeLink(v.reference, c.hosts);
     return c.db.tx(async (tx) => {
+      if (v.id) {
+        const [saved] = await tx.rows(
+          "UPDATE publications SET title=$3,summary=$4,body=$5,category=$6,owner_name=$7,classification=$8,department=$9,reference=$10,needs_ack=$11,pinned=$12,expires=$13,edit_version=edit_version+1,saved_at=now(),author=$15 WHERE id=$1 AND edit_version=$2 AND status='Draft' AND kind=$14 RETURNING id,edit_version,saved_at",
+          [
+            v.id,
+            v.edit_version ?? 0,
+            v.title,
+            v.summary,
+            v.body,
+            v.category,
+            v.owner_name,
+            v.classification,
+            v.department,
+            v.reference,
+            v.needs_ack,
+            v.pinned,
+            v.expires,
+            v.kind,
+            p.id,
+          ],
+        );
+        check(
+          saved,
+          409,
+          "This draft changed or entered review. Reopen it to see the latest revision.",
+        );
+        await audit(tx, p.id, "publication.draft.edit", v.id, req.id);
+        return saved;
+      }
       let family: string | null = null,
         revision = 1;
       if (v.previous) {
@@ -146,7 +196,7 @@ export function content(app: FastifyInstance, c: Context) {
       }
       const [doc] = await tx.rows(
         `INSERT INTO publications(family,revision,kind,title,summary,body,category,owner_name,classification,department,reference,needs_ack,pinned,author,expires)
-      VALUES(coalesce($1,gen_random_uuid()),$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) RETURNING id`,
+      VALUES(coalesce($1,gen_random_uuid()),$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) RETURNING id,edit_version,saved_at`,
         [
           family,
           revision,
@@ -186,6 +236,23 @@ export function content(app: FastifyInstance, c: Context) {
       );
       check(doc, 404, "Publication unavailable.");
       if (action === "submit") {
+        const valid = publication.safeParse(
+          Object.fromEntries(
+            Object.keys(publication.shape)
+              .filter((k) => k !== "previous")
+              .map((k) => [
+                k,
+                k === "expires" && doc[k]
+                  ? new Date(doc[k]).toISOString()
+                  : doc[k],
+              ]),
+          ),
+        );
+        check(
+          valid.success,
+          400,
+          "Complete the title, summary, body, category and document owner before submitting for review.",
+        );
         check(
           doc.status === "Draft" &&
             (p.id === doc.author || allowed(p.roles, "publish")),
@@ -199,7 +266,9 @@ export function content(app: FastifyInstance, c: Context) {
       }
       if (action === "approve") {
         check(
-          doc.status === "Pending Review" && p.id !== doc.author,
+          doc.status === "Pending Review" &&
+            (p.id !== doc.author ||
+              (await preferences(tx)).review === "single-admin"),
           409,
           "A second authorized reviewer must approve this submission.",
         );

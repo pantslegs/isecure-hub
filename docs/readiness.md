@@ -1,5 +1,7 @@
 # Verification and release gates
 
+The original release baseline below is retained for historical context. See [the redesign release notes](redesign.md) for current functionality and verification.
+
 The local learning workflow is available for evaluation. Company-wide deployment requires an infrastructure pilot and security sign-off.
 
 ## Verification performed

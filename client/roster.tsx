@@ -119,6 +119,10 @@ export function Roster({
                 <input name="name" required />
               </label>
               <label>
+                Corporate email (optional)
+                <input type="email" name="email" />
+              </label>
+              <label>
                 Tenant object ID
                 <input name="oid" required />
               </label>
@@ -151,19 +155,17 @@ export function Roster({
                 Explicit privileged assignments for {person.name}. Saving
                 revokes current sessions.
               </p>
-              {["editor", "trainer", "compliance", "system", "auditor"].map(
-                (r) => (
-                  <label className="choice" key={r}>
-                    <input
-                      type="checkbox"
-                      name="roles"
-                      value={r}
-                      defaultChecked={person.roles?.includes(r)}
-                    />
-                    {r}
-                  </label>
-                ),
-              )}
+              {["admin", "auditor"].map((r) => (
+                <label className="choice" key={r}>
+                  <input
+                    type="checkbox"
+                    name="roles"
+                    value={r}
+                    defaultChecked={person.roles?.includes(r)}
+                  />
+                  {r}
+                </label>
+              ))}
               <label>
                 Approval record reference
                 <input name="approval" required minLength={3} />

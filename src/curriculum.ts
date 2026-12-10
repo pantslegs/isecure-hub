@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { Problem } from "./rules.ts";
 import type { Db } from "./db.ts";
 export const item = z
   .object({
@@ -15,6 +16,7 @@ export const item = z
   );
 export const lesson = z.object({
   title: z.string().min(1).max(180),
+  description: z.string().max(3000).default(""),
   asset: z.string().regex(/^[\w-]{1,90}\.(webm|mp4)$/),
   seconds: z.number().int().min(1).max(3600).default(60),
   transcript: z.string().min(1).max(16000),
@@ -59,10 +61,13 @@ export async function createVersion(
     );
   }
   const [parent] = await tx.rows(
-    "SELECT kind FROM programs WHERE id=$1 FOR UPDATE",
+    "SELECT kind,archived FROM programs WHERE id=$1 FOR UPDATE",
     [program],
   );
-  if (parent?.kind !== input.kind) throw Error("Program kind mismatch");
+  if (parent?.kind !== input.kind)
+    throw new Problem(400, "Program type does not match.");
+  if (parent.archived)
+    throw new Problem(409, "Restore the program before publishing a version.");
   const [v] = await tx.rows(
     "INSERT INTO versions(program,revision,title,pass,watch,tries,cooldown,validity) SELECT $1,coalesce(max(revision),0)+1,$2,$3,$4,$5,$6,$7 FROM versions WHERE program=$1 RETURNING id,revision",
     [
@@ -101,8 +106,16 @@ export async function createVersion(
     );
     for (const [j, l] of m.lessons.entries())
       await tx.rows(
-        "INSERT INTO lessons(module,position,title,asset,transcript,seconds) VALUES($1,$2,$3,$4,$5,$6)",
-        [mod.id, j + 1, l.title, l.asset, l.transcript, l.seconds],
+        "INSERT INTO lessons(module,position,title,asset,transcript,seconds,description) VALUES($1,$2,$3,$4,$5,$6,$7)",
+        [
+          mod.id,
+          j + 1,
+          l.title,
+          l.asset,
+          l.transcript,
+          l.seconds,
+          l.description,
+        ],
       );
     for (const q of m.quiz) await add(q, mod.id, m.title);
     for (const q of m.final) await add(q, null, m.title, mod.id);

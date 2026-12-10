@@ -1277,9 +1277,40 @@ details summary {
 .analytics {
   margin-top: 16px;
 }
+.admin-overview {
+  display: grid;
+  grid-template-columns: minmax(260px, 1fr) auto;
+  gap: 1rem 2rem;
+  align-items: center;
+  margin: 1.5rem 0;
+  padding: 1.35rem 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg, 1rem);
+  background: var(--paper);
+}
+.admin-overview h2 {
+  margin-block: 0.35rem;
+}
+.admin-overview nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+.admin-overview nav a {
+  padding: 0.55rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-weight: 650;
+}
+.admin-overview > small {
+  grid-column: 1 / -1;
+}
 @media (max-width: 660px) {
   .chart-grid,
   .form-grid {
+    grid-template-columns: 1fr;
+  }
+  .admin-overview {
     grid-template-columns: 1fr;
   }
 }

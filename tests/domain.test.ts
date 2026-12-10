@@ -16,10 +16,10 @@ test("engagement extends a continuous prefix at a bounded rate", () => {
 });
 test("permissions are explicit and non-hierarchical", () => {
   assert.equal(allowed([], "report"), false);
-  assert.equal(allowed(["system"], "report"), false);
+  assert.equal(allowed(["admin"], "report"), true);
   assert.equal(allowed(["auditor"], "train"), false);
-  assert.equal(allowed(["editor"], "publish"), false);
-  assert.equal(allowed(["trainer"], "train"), true);
+  assert.equal(allowed(["auditor"], "publish"), false);
+  assert.equal(allowed(["admin"], "train"), true);
 });
 test("CSV fields preserve quoting and neutralize formula prefixes", () => {
   assert.equal(csvCell("  =SUM(1)"), '"\'  =SUM(1)"');

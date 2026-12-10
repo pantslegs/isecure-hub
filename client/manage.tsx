@@ -10,6 +10,8 @@ import {
 import { api, date, type Home, type Doc } from "./types";
 import { Charts, type Metrics } from "./charts";
 import { VersionForm } from "./builder";
+import { OrganizationDefaults } from "./defaults";
+import { PublicationEditor } from "./editor";
 import { Roster } from "./roster";
 import { Empty, Intro, Modal } from "./ui";
 interface Version {
@@ -18,6 +20,7 @@ interface Version {
   revision: number;
   kind: string;
   program: string;
+  archived: boolean;
 }
 interface AdminData {
   media: { asset: string; title: string; seconds: number }[];
@@ -32,6 +35,8 @@ interface AdminData {
   }[];
   versions: Version[];
   publications: (Doc & {
+    edit_version: number;
+    saved_at: string;
     family: string;
     author: string;
     department: string | null;
@@ -223,7 +228,9 @@ function ReportPanel({ data }: { data: AdminData }) {
 }
 export function Admin({ h, reload }: { h: Home; reload: () => Promise<void> }) {
   const roles = h.person.roles,
-    has = (...r: string[]) => r.some((k) => roles.includes(k));
+    has = (...r: string[]) =>
+      roles.includes("admin") ||
+      (r.includes("auditor") && roles.includes("auditor"));
   const tabs = [
     ...(has("compliance", "auditor") ? ["Reporting"] : []),
     ...(has("trainer", "compliance") ? ["Training & assessments"] : []),
@@ -233,7 +240,16 @@ export function Admin({ h, reload }: { h: Home; reload: () => Promise<void> }) {
     ...(has("compliance", "system", "auditor") ? ["Audit log"] : []),
     ...(has("system") ? ["Settings"] : []),
   ];
-  const [tab, T] = useState(tabs[0]),
+  const requested = (
+    {
+      training: "Training & assessments",
+      content: "Publishing",
+      reporting: "Reporting",
+      settings: "Settings",
+      roles: "Roles",
+    } as Record<string, string>
+  )[location.hash.split("/")[1]];
+  const [tab, T] = useState(tabs.includes(requested) ? requested : tabs[0]),
     [d, D] = useState<AdminData | null>(null),
     [modal, M] = useState(""),
     [msg, S] = useState(""),
@@ -241,6 +257,22 @@ export function Admin({ h, reload }: { h: Home; reload: () => Promise<void> }) {
     [busy, B] = useState(false),
     [source, U] = useState<AdminData["publications"][number] | undefined>(),
     [sched, J] = useState("");
+  const [dirty, Dirty] = useState(false);
+  function closeEditor() {
+    if (!dirty || window.confirm("Discard unsaved changes?")) {
+      Dirty(false);
+      M("");
+    }
+  }
+  useEffect(() => {
+    if (!dirty) return;
+    const leave = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", leave);
+    return () => window.removeEventListener("beforeunload", leave);
+  }, [dirty]);
   const load = async () => D(await api<AdminData>("/api/admin"));
   useEffect(() => {
     if (tabs.length) load().catch((e) => E(e.message));
@@ -315,7 +347,13 @@ export function Admin({ h, reload }: { h: Home; reload: () => Promise<void> }) {
         <>
           <div className="section-head">
             <h2>Published versions</h2>
-            <button className="primary" onClick={() => open("Create version")}>
+            <button
+              className="primary"
+              onClick={() => {
+                J("");
+                open("Create version");
+              }}
+            >
               <Plus size={17} />
               Create version
             </button>
@@ -343,12 +381,22 @@ export function Admin({ h, reload }: { h: Home; reload: () => Promise<void> }) {
               <div className="card listrow" key={v.id}>
                 <span>
                   <small>
-                    {v.kind} · Version {v.revision}
+                    {v.kind} · Version {v.revision} ·{" "}
+                    {v.archived ? "Archived program" : "Published"}
                   </small>
-                  <strong>{v.title}</strong>
+                  <strong>{v.title || "Untitled draft"}</strong>
                 </span>
                 <div className="actions">
                   <button
+                    onClick={() => {
+                      J(v.id);
+                      open("Create version");
+                    }}
+                  >
+                    Manage lessons and questions
+                  </button>
+                  <button
+                    disabled={v.archived}
                     onClick={() => {
                       J(v.id);
                       open("Configure renewal");
@@ -357,6 +405,7 @@ export function Admin({ h, reload }: { h: Home; reload: () => Promise<void> }) {
                     Renewal
                   </button>
                   <button
+                    disabled={v.archived}
                     onClick={() => {
                       J(v.id);
                       open("Assign learning");
@@ -392,7 +441,7 @@ export function Admin({ h, reload }: { h: Home; reload: () => Promise<void> }) {
                   <small>
                     {v.kind} · v{v.revision} · {v.status}
                   </small>
-                  <strong>{v.title}</strong>
+                  <strong>{v.title || "Untitled draft"}</strong>
                 </span>
                 <div className="actions">
                   <button
@@ -409,7 +458,7 @@ export function Admin({ h, reload }: { h: Home; reload: () => Promise<void> }) {
                       open("Draft publication");
                     }}
                   >
-                    Revise
+                    {v.status === "Draft" ? "Edit draft" : "Revise"}
                   </button>
                   {v.status === "Draft" && (
                     <button
@@ -512,6 +561,7 @@ export function Admin({ h, reload }: { h: Home; reload: () => Promise<void> }) {
           </table>
         </div>
       )}
+      {tab === "Settings" && <OrganizationDefaults />}
       {tab === "Settings" && (
         <form
           className="card text-card"
@@ -535,7 +585,7 @@ export function Admin({ h, reload }: { h: Home; reload: () => Promise<void> }) {
         </form>
       )}
       {modal && (
-        <Modal title={modal} close={() => M("")}>
+        <Modal title={modal} close={closeEditor}>
           {err && <p role="alert">{err}</p>}
           {modal === "Preview revision" && source && (
             <>
@@ -545,123 +595,13 @@ export function Admin({ h, reload }: { h: Home; reload: () => Promise<void> }) {
             </>
           )}
           {modal === "Draft publication" && (
-            <form
-              onSubmit={form(
-                (f) =>
-                  api("/api/admin/content", {
-                    kind: f.get("kind"),
-                    title: f.get("title"),
-                    summary: f.get("summary"),
-                    body: f.get("body"),
-                    owner_name: f.get("owner_name"),
-                    category: f.get("category"),
-                    department: f.get("department") || null,
-                    classification: f.get("classification"),
-                    reference: f.get("reference") || null,
-                    needs_ack: f.has("needs_ack"),
-                    pinned: f.has("pinned"),
-                    expires: f.get("expires") ? manila(f.get("expires")) : null,
-                    previous: source?.id,
-                  }),
-                "New draft saved.",
-              )}
-            >
-              <label>
-                Type
-                <select name="kind" defaultValue={source?.kind}>
-                  {[
-                    "article",
-                    "announcement",
-                    "tip",
-                    ...(has("compliance") ? ["policy"] : []),
-                  ].map((v) => (
-                    <option key={v}>{v}</option>
-                  ))}
-                </select>
-              </label>
-              {(["title", "summary", "owner_name", "category"] as const).map(
-                (k) => (
-                  <label key={k}>
-                    {
-                      {
-                        title: "Title",
-                        summary: "Summary",
-                        owner_name: "Document owner",
-                        category: "Category",
-                      }[k]
-                    }
-                    <input name={k} defaultValue={source?.[k]} required />
-                  </label>
-                ),
-              )}
-              <label>
-                Body
-                <textarea
-                  name="body"
-                  defaultValue={source?.body}
-                  required
-                  rows={6}
-                />
-              </label>
-              <label>
-                Classification
-                <select
-                  name="classification"
-                  defaultValue={source?.classification}
-                >
-                  {["Internal", "Public", "Confidential", "Restricted"].map(
-                    (s) => (
-                      <option key={s}>{s}</option>
-                    ),
-                  )}
-                </select>
-              </label>
-              <label>
-                Audience
-                <select
-                  name="department"
-                  defaultValue={source?.department ?? ""}
-                >
-                  <option value="">All employees</option>
-                  {d.departments.map((v) => (
-                    <option key={v.id} value={v.id}>
-                      {v.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                Approved reference URL
-                <input
-                  name="reference"
-                  type="url"
-                  defaultValue={source?.reference ?? ""}
-                />
-              </label>
-              <label>
-                Expires (Manila, optional)
-                <input type="datetime-local" name="expires" />
-              </label>
-              <label className="choice">
-                <input
-                  type="checkbox"
-                  name="needs_ack"
-                  defaultChecked={source?.needs_ack}
-                />
-                Require policy acknowledgment
-              </label>
-              <label className="choice">
-                <input
-                  type="checkbox"
-                  name="pinned"
-                  defaultChecked={source?.pinned}
-                />
-                Pin publication
-              </label>
-              <button disabled={busy} className="primary">
-                Save draft
-              </button>
-            </form>
+            <PublicationEditor
+              source={source}
+              departments={d.departments}
+              saved={load}
+              dirty={Dirty}
+              discard={closeEditor}
+            />
           )}
           {modal === "Upload lesson media" && (
             <form
@@ -717,8 +657,9 @@ export function Admin({ h, reload }: { h: Home; reload: () => Promise<void> }) {
           {modal === "Create version" && (
             <VersionForm
               versions={d.versions}
-              save={(v) =>
-                act(() => api("/api/admin/versions", v), "New version created.")
+              initialVersion={sched || undefined}
+              onPublished={() =>
+                act(async () => ({}), "New version published.")
               }
               busy={busy}
             />

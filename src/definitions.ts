@@ -20,7 +20,7 @@ export function definitions(app: FastifyInstance, c: Context) {
       [id],
     );
     const lessons = await c.db.rows(
-      "SELECT l.module,l.title,l.asset,l.seconds,l.transcript FROM lessons l JOIN modules m ON m.id=l.module WHERE m.version=$1 ORDER BY m.position,l.position",
+      "SELECT l.module,l.title,l.description,l.asset,l.seconds,l.transcript FROM lessons l JOIN modules m ON m.id=l.module WHERE m.version=$1 ORDER BY m.position,l.position",
       [id],
     );
     const item = (q: Record<string, any>) => ({

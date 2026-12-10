@@ -13,7 +13,7 @@ function recent(p: Person) {
 export async function renew(tx: Db) {
   const due =
     await tx.rows(`SELECT e.id,e.person,e.version,r.due_days FROM enrollments e JOIN people p ON p.id=e.person JOIN renewal_rules r ON r.version=e.version JOIN versions v ON v.id=e.version
- WHERE p.active AND e.completed+make_interval(days=>v.validity)<=now() AND NOT EXISTS (SELECT 1 FROM renewals x WHERE x.previous=e.id)
+ JOIN programs pr ON pr.id=v.program WHERE p.active AND NOT pr.archived AND e.completed+make_interval(days=>v.validity)<=now() AND NOT EXISTS (SELECT 1 FROM renewals x WHERE x.previous=e.id)
  ORDER BY e.completed LIMIT 25 FOR UPDATE OF e SKIP LOCKED`);
   for (const e of due) {
     const [n] = await tx.rows(
@@ -36,7 +36,7 @@ export function operations(app: FastifyInstance, c: Context) {
         .parse(req.body);
     return c.db.tx(async (tx) => {
       const [version] = await tx.rows(
-        "SELECT validity FROM versions WHERE id=$1",
+        "SELECT validity FROM versions v JOIN programs p ON v.program=p.id WHERE v.id=$1 AND NOT p.archived",
         [v.version],
       );
       check(
@@ -58,6 +58,7 @@ export function operations(app: FastifyInstance, c: Context) {
     const v = z
       .object({
         oid: z.uuid(),
+        email: z.union([z.email().max(254), z.literal("")]).optional(),
         name: z.string().trim().min(1).max(160),
         department: z.uuid(),
       })
@@ -65,8 +66,8 @@ export function operations(app: FastifyInstance, c: Context) {
       .parse(req.body);
     return c.db.tx(async (tx) => {
       const added = await tx.rows(
-        "INSERT INTO people(oid,name,department) VALUES($1,$2,$3) ON CONFLICT(oid) DO NOTHING RETURNING id",
-        [v.oid, v.name, v.department],
+        "INSERT INTO people(oid,name,department,corporate_email) VALUES($1,$2,$3,$4) ON CONFLICT(oid) DO NOTHING RETURNING id",
+        [v.oid, v.name, v.department, v.email || null],
       );
       check(
         added.length,
@@ -121,11 +122,7 @@ export function operations(app: FastifyInstance, c: Context) {
     const { id } = z.object({ id: z.uuid() }).parse(req.params),
       v = z
         .object({
-          roles: z
-            .array(
-              z.enum(["editor", "trainer", "compliance", "system", "auditor"]),
-            )
-            .max(5),
+          roles: z.array(z.enum(["admin", "auditor"])).max(5),
           approval: z.string().trim().min(3).max(100),
         })
         .strict()

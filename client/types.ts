@@ -42,7 +42,14 @@ export interface Cert {
   issued: string;
 }
 export interface Home {
-  person: { name: string; roles: string[] };
+  brand: string;
+  person: {
+    id: string;
+    department: string | null;
+    email: string | null;
+    name: string;
+    roles: string[];
+  };
   local: boolean;
   enrollments: Assignment[];
   docs: Doc[];

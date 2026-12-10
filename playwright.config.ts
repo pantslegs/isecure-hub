@@ -10,11 +10,13 @@ export default defineConfig({
       executablePath: process.env.BROWSER_EXECUTABLE || undefined,
     },
   },
-  webServer: {
-    command: "node tests/browser-server.mjs",
-    url: "http://127.0.0.1:3180/health/ready",
-    timeout: 90000,
-    reuseExistingServer: false,
-  },
+  webServer: process.env.PW_EXTERNAL_SERVER
+    ? undefined
+    : {
+        command: "node tests/browser-server.mjs",
+        url: "http://127.0.0.1:3180/health/ready",
+        timeout: 90000,
+        reuseExistingServer: false,
+      },
   reporter: "list",
 });

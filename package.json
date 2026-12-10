@@ -15,12 +15,13 @@
     "seed": "node --env-file-if-exists=.env src/seed.ts",
     "worker": "node --env-file-if-exists=.env src/worker.ts",
     "test": "node --test --test-concurrency=1 tests/*.test.ts",
-    "test:e2e": "playwright test"
+    "test:e2e": "node scripts/e2e.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1175.0",
     "@fastify/cookie": "^11",
     "fastify": "^5",
+    "fflate": "0.8.3",
     "lucide-react": "latest",
     "openid-client": "^6",
     "pdfkit": "^0.21.0",

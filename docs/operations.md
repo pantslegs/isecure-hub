@@ -12,20 +12,20 @@ Register a single-tenant confidential web client with the exact HTTPS callback A
 
 ## Configuration
 
-| Variable | Use |
-|---|---|
-| NODE_ENV | production for web and worker; development for sample seed |
-| APP_ORIGIN, PORT | Exact browser origin and internal listening port (3000 by default) |
-| DATABASE_URL | Per-process PostgreSQL credential. Production requires sslmode=verify-full. Install the trusted CA or supply the appropriate sslrootcert connection parameter |
-| ENTRA_TENANT_ID, ENTRA_CLIENT_ID, ENTRA_CLIENT_SECRET | Single tenant and confidential client credentials |
-| S3_BUCKET, AWS_REGION | Private storage location and region. Prefer workload identity with access limited to learning/ |
-| S3_ENDPOINT | Optional approved HTTPS S3-compatible endpoint |
-| CLAMD_SOCKET | Private Unix-domain scanner socket. Set StreamMaxLength to at least 16 MiB. Monitor signature updates |
-| MEDIA_ROOT | Alternative read-only private volume containing operator-vetted media and matching WebVTT. Uploads require S3 and scanner |
-| APPROVED_LINK_HOSTS | Comma-separated exact hostnames for approved SharePoint and Lighthouse links |
-| POSTGRES_PASSWORD | Development Compose only |
-| LOCAL_DATA_DIR, DEV_CONTAINER | Local storage location and development-container bind mode |
-| BROWSER_EXECUTABLE, TEST_DATABASE_URL | Optional QA browser and isolated integration database |
+| Variable                                              | Use                                                                                                                                                           |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| NODE_ENV                                              | production for web and worker; development for sample seed                                                                                                    |
+| APP_ORIGIN, PORT                                      | Exact browser origin and internal listening port (3000 by default)                                                                                            |
+| DATABASE_URL                                          | Per-process PostgreSQL credential. Production requires sslmode=verify-full. Install the trusted CA or supply the appropriate sslrootcert connection parameter |
+| ENTRA_TENANT_ID, ENTRA_CLIENT_ID, ENTRA_CLIENT_SECRET | Single tenant and confidential client credentials                                                                                                             |
+| S3_BUCKET, AWS_REGION                                 | Private storage location and region. Prefer workload identity with access limited to learning/                                                                |
+| S3_ENDPOINT                                           | Optional approved HTTPS S3-compatible endpoint                                                                                                                |
+| CLAMD_SOCKET                                          | Private Unix-domain scanner socket. Set StreamMaxLength to at least 16 MiB. Monitor signature updates                                                         |
+| MEDIA_ROOT                                            | Alternative read-only private volume containing operator-vetted media and matching WebVTT. Uploads require S3 and scanner                                     |
+| APPROVED_LINK_HOSTS                                   | Comma-separated exact hostnames for approved SharePoint and Lighthouse links                                                                                  |
+| POSTGRES_PASSWORD                                     | Development Compose only                                                                                                                                      |
+| LOCAL_DATA_DIR, DEV_CONTAINER                         | Local storage location and development-container bind mode                                                                                                    |
+| BROWSER_EXECUTABLE, TEST_DATABASE_URL                 | Optional QA browser and isolated integration database                                                                                                         |
 
 Keep secrets outside source and image layers. Use the system administrator screen to set the approved Lighthouse URL. The media library accepts WebM up to 16 MiB, a WebVTT track and trainer-confirmed duration. Restrict direct bucket writes. Use versioning, storage encryption and object lifecycle controls.
 

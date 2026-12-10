@@ -14,3 +14,7 @@ GRANT INSERT ON audit,renewals,enrollments TO hub_worker;
 GRANT UPDATE ON jobs,publications,enrollments TO hub_worker;
 GRANT DELETE ON sessions,auth_flows,limits TO hub_worker;
 GRANT INSERT,UPDATE ON worker_state TO hub_worker;
+
+GRANT SELECT ON trend_baseline,trend_roster,trend_assignments TO hub_app;
+GRANT INSERT,UPDATE ON course_drafts,media_archives TO hub_app;
+GRANT SELECT ON programs TO hub_worker;

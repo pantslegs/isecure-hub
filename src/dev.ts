@@ -58,10 +58,27 @@ await app.listen({
   port,
 });
 console.log("iSecure Hub development workspace " + origin.origin);
+let stopping = false;
 const stop = async () => {
+  if (stopping) return;
+  stopping = true;
   clearInterval(timer);
+  app.server.closeAllConnections();
   await app.close();
   await db.close();
 };
-process.once("SIGTERM", stop);
-process.once("SIGINT", stop);
+const terminate = () => {
+  const deadline = setTimeout(() => process.exit(0), 2000);
+  void stop().then(
+    () => {
+      clearTimeout(deadline);
+      process.exit(0);
+    },
+    () => {
+      clearTimeout(deadline);
+      process.exit(1);
+    },
+  );
+};
+process.once("SIGTERM", terminate);
+process.once("SIGINT", terminate);

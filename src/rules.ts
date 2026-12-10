@@ -13,15 +13,15 @@ export function check(
 ): asserts condition {
   if (!condition) throw new Problem(status, message);
 }
-export type Role = "editor" | "trainer" | "compliance" | "system" | "auditor";
+export type Role = "admin" | "auditor";
 export const rights = {
-  author: ["editor", "compliance"],
-  publish: ["compliance"],
-  train: ["trainer", "compliance"],
-  report: ["compliance", "auditor"],
-  roster: ["compliance"],
-  settings: ["system"],
-  audit: ["system", "compliance", "auditor"],
+  author: ["admin"],
+  publish: ["admin"],
+  train: ["admin"],
+  report: ["admin", "auditor"],
+  roster: ["admin"],
+  settings: ["admin"],
+  audit: ["admin", "auditor"],
 } satisfies Record<string, Role[]>;
 export type Right = keyof typeof rights;
 export function allowed(roles: Role[], right: Right) {

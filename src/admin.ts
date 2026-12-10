@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { summaries, engagement } from "./metrics.ts";
-import { privateFile } from "./media.ts";
+import { validateCourseMedia } from "./course-drafts.ts";
 import type { FastifyInstance } from "fastify";
 import { audit, type Db } from "./db.ts";
 import { user, type Context } from "./auth.ts";
@@ -74,7 +74,7 @@ export function administration(app: FastifyInstance, c: Context) {
       versions:
         has("train") || has("report")
           ? await c.db.rows(
-              "SELECT v.*,p.kind FROM versions v JOIN programs p ON p.id=v.program ORDER BY title,revision DESC",
+              "SELECT v.*,p.kind,p.archived FROM versions v JOIN programs p ON p.id=v.program ORDER BY title,revision DESC",
             )
           : [],
       people:
@@ -145,29 +145,8 @@ export function administration(app: FastifyInstance, c: Context) {
   app.post("/api/admin/versions", async (req) => {
     const p = user(req, "train"),
       v = courseInput.parse(req.body);
-    for (const m of v.modules)
-      for (const l of m.lessons) {
-        if (c.objects) {
-          const [asset] = await c.db.rows(
-            "SELECT seconds FROM media_assets WHERE asset=$1",
-            [l.asset],
-          );
-          check(
-            asset && asset.seconds === l.seconds,
-            400,
-            "Choose a scanned asset with its registered duration.",
-          );
-        }
-        for (const name of [l.asset, l.asset.replace(/\.[^.]+$/, ".vtt")])
-          await privateFile(c, name).catch(() =>
-            check(
-              false,
-              400,
-              "Approved media and captions must exist in the private media library.",
-            ),
-          );
-      }
     return c.db.tx(async (tx) => {
+      await validateCourseMedia(c, tx, v);
       const version = await createVersion(tx, v);
       await audit(tx, p.id, "training.version", version.id, req.id);
       return version;
@@ -194,6 +173,11 @@ export function administration(app: FastifyInstance, c: Context) {
       "Choose one employee or department and a valid date range.",
     );
     return c.db.tx(async (tx) => {
+      const [available] = await tx.rows(
+        "SELECT v.id FROM versions v JOIN programs p ON p.id=v.program WHERE v.id=$1 AND NOT p.archived FOR SHARE OF p",
+        [v.version],
+      );
+      check(available, 409, "Choose an active program for new assignments.");
       const list = await tx.rows(
         `INSERT INTO enrollments(person,version,opens,due,closes) SELECT id,$3,$4,$5,$6 FROM people WHERE active AND (id=$1 OR department=$2) ON CONFLICT DO NOTHING RETURNING id`,
         [

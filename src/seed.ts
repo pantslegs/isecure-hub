@@ -32,10 +32,7 @@ export async function seed(db: Db) {
         [id, names[key], d.id],
       );
       if (key !== "employee")
-        await tx.rows("INSERT INTO grants VALUES($1,$2)", [
-          id,
-          key === "reviewer" ? "compliance" : key,
-        ]);
+        await tx.rows("INSERT INTO grants VALUES($1,$2)", [id, "admin"]);
     }
     const v = await createVersion(
       tx,

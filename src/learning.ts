@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { randomUUID } from "node:crypto";
-import { privateFile } from "./media.ts";
+import { servePrivateMedia } from "./media.ts";
 import type { FastifyInstance } from "fastify";
 import { audit, type Db } from "./db.ts";
 import { user, type Context } from "./auth.ts";
@@ -112,46 +112,18 @@ export function learning(app: FastifyInstance, c: Context) {
   app.get("/api/enroll/:eid/lesson/:id", async (req) => {
     const { eid, id } = pathIds.parse(req.params);
     const { l } = await lessonAccess(c.db, eid, user(req).id, id!);
-    return { transcript: l.transcript, title: l.title };
+    return {
+      transcript: l.transcript,
+      title: l.title,
+      description: l.description,
+      sample: /^lesson-[1-5]-[12]\.webm$/.test(l.asset),
+    };
   });
   for (const kind of ["video", "captions"]) {
     app.get("/api/enroll/:eid/lesson/:id/" + kind, async (req, rep) => {
       const { eid, id } = pathIds.parse(req.params);
       const { l } = await lessonAccess(c.db, eid, user(req).id, id!);
-      const name =
-        kind === "captions" ? l.asset.replace(/\.[^.]+$/, ".vtt") : l.asset;
-      check(/^[\w-]+\.(webm|mp4|vtt)$/.test(name), 404, "Media unavailable.");
-      const file = await privateFile(c, name),
-        size = file.size;
-      rep
-        .type(
-          kind === "captions"
-            ? "text/vtt"
-            : name.endsWith(".webm")
-              ? "video/webm"
-              : "video/mp4",
-        )
-        .header("Accept-Ranges", "bytes");
-      if (!req.headers.range)
-        return rep.header("Content-Length", size).send(await file.read());
-      const range = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range);
-      if (!range)
-        return rep
-          .code(416)
-          .header("Content-Range", "bytes */" + size)
-          .send();
-      const first = Number(range[1]),
-        last = range[2] ? Math.min(size - 1, Number(range[2])) : size - 1;
-      if (first > last || first >= size)
-        return rep
-          .code(416)
-          .header("Content-Range", "bytes */" + size)
-          .send();
-      return rep
-        .code(206)
-        .header("Content-Length", last - first + 1)
-        .header("Content-Range", `bytes ${first}-${last}/${size}`)
-        .send(await file.read([first, last]));
+      return servePrivateMedia(c, req, rep, l.asset, kind);
     });
   }
   app.post("/api/enroll/:eid/lesson/:id/progress", async (req) => {

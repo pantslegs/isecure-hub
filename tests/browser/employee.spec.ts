@@ -85,9 +85,7 @@ test("employee completes the real-time curriculum, passes the final, and appears
   const ctx = await browser.newContext();
   const admin = await ctx.newPage();
   await login(admin, "reviewer");
-  await admin
-    .getByRole("link", { name: "Administration", exact: true })
-    .click();
+  await admin.goto("/#admin/reporting");
   await expect(
     admin
       .getByRole("row")

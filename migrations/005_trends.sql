@@ -1,0 +1,14 @@
+LOCK TABLE people,enrollments IN SHARE ROW EXCLUSIVE MODE;
+CREATE TABLE trend_baseline (singleton boolean PRIMARY KEY DEFAULT true CHECK(singleton), since timestamptz NOT NULL);
+INSERT INTO trend_baseline VALUES(true,transaction_timestamp());
+CREATE TABLE trend_roster (seq bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, at timestamptz NOT NULL DEFAULT transaction_timestamp(), person uuid NOT NULL, active boolean NOT NULL, department uuid);
+CREATE INDEX trend_roster_lookup ON trend_roster(person,at DESC,seq DESC);
+INSERT INTO trend_roster(person,active,department) SELECT id,active,department FROM people;
+CREATE FUNCTION capture_trend_roster() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,public,pg_temp AS $$ BEGIN INSERT INTO public.trend_roster(person,active,department) VALUES(NEW.id,NEW.active,NEW.department); RETURN NEW; END $$;
+CREATE TRIGGER trend_people AFTER INSERT OR UPDATE OF active,department ON people FOR EACH ROW EXECUTE FUNCTION capture_trend_roster();
+CREATE TABLE trend_assignments (seq bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, at timestamptz NOT NULL DEFAULT transaction_timestamp(), enrollment uuid NOT NULL, person uuid NOT NULL, version uuid NOT NULL, assigned timestamptz NOT NULL, opens timestamptz NOT NULL, due timestamptz NOT NULL, started timestamptz, completed timestamptz);
+CREATE INDEX trend_assignments_lookup ON trend_assignments(enrollment,at DESC,seq DESC);
+INSERT INTO trend_assignments(enrollment,person,version,assigned,opens,due,started,completed) SELECT id,person,version,assigned,opens,due,started,completed FROM enrollments;
+CREATE FUNCTION capture_trend_assignment() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,public,pg_temp AS $$ BEGIN IF TG_OP='UPDATE' AND NEW IS NOT DISTINCT FROM OLD THEN RETURN NEW; END IF; INSERT INTO public.trend_assignments(enrollment,person,version,assigned,opens,due,started,completed) VALUES(NEW.id,NEW.person,NEW.version,NEW.assigned,NEW.opens,NEW.due,NEW.started,NEW.completed); RETURN NEW; END $$;
+CREATE TRIGGER trend_enroll AFTER INSERT OR UPDATE ON enrollments FOR EACH ROW EXECUTE FUNCTION capture_trend_assignment();
+REVOKE ALL ON FUNCTION capture_trend_assignment(),capture_trend_roster() FROM PUBLIC;

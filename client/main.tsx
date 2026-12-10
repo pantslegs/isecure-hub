@@ -46,16 +46,12 @@ import { Brand, Emblem, Art, Empty, Intro, Modal } from "./ui";
 import { Learning } from "./training";
 import { Admin } from "./manage";
 import "./style.css";
-const nav = [
-  ["home", "Home", House],
-  ["training", "My Training", BookOpen],
-  ["assessments", "Assessments", ClipboardCheck],
-  ["policies", "Policies & Guidelines", Files],
-  ["knowledge", "Knowledge Hub", LibraryBig],
-  ["announcements", "Announcements", Megaphone],
-  ["achievements", "My Achievements", Medal],
-  ["help", "Help & Security Reporting", LifeBuoy],
-] as const;
+import "./workspace.css";
+import { Navigation, nav } from "./navigation";
+import { Settings, usePrefs } from "./preferences";
+import { Dashboard } from "./journey";
+import { Library, Reader } from "./editorial";
+import { Trends } from "./trends";
 function Login({
   local,
   onLogin,
@@ -127,14 +123,10 @@ function Login({
                 onChange={(e) => setAccount(e.target.value)}
               >
                 <option value="employee">Alex Rivera · Employee</option>
-                <option value="trainer">
-                  Sam Lee · Training administrator
-                </option>
-                <option value="editor">Jo Tan · Content editor</option>
-                <option value="reviewer">
-                  Morgan Cruz · Security & compliance
-                </option>
-                <option value="system">Drew Park · System administrator</option>
+                <option value="trainer">Sam Lee · Administrator</option>
+                <option value="editor">Jo Tan · Administrator</option>
+                <option value="reviewer">Morgan Cruz · Administrator</option>
+                <option value="system">Drew Park · Administrator</option>
               </select>
             </label>
           )}
@@ -173,243 +165,6 @@ function Card({ a }: { a: Assignment }) {
     </a>
   );
 }
-function Dashboard({ h }: { h: Home }) {
-  const courses = h.enrollments.filter((a) => a.kind === "course"),
-    a = courses.find((a) => !a.completed) ?? courses[0],
-    checks = h.enrollments.filter(
-      (a) => a.kind === "assessment" && !a.completed,
-    ).length,
-    tips = h.docs.filter((d) => d.kind === "tip"),
-    tip = tips[Math.floor(Date.now() / 86400000) % tips.length],
-    news = h.docs.find((d) => d.kind === "announcement");
-  return (
-    <>
-      <Intro
-        title={"Welcome back, " + h.person.name.split(" ")[0] + "."}
-        desc="Your security awareness workspace."
-      />
-      <div className="hero">
-        <div className="hero-copy">
-          <span className="hero-tag">
-            <span /> {a ? "Assigned learning path" : "Employee learning"}
-          </span>
-          <h2>{a?.title ?? "My training"}</h2>
-          <p>
-            {a ? (
-              <>
-                <Layers3 size={16} />
-                {a.modules} modules <span>·</span> {a.lessons} lessons
-              </>
-            ) : (
-              "View your training assignments and progress."
-            )}
-          </p>
-          <div className="hero-act">
-            <a className="primary" href={a ? "#learn/" + a.id : "#training"}>
-              <Play size={15} fill="currentColor" />
-              {a?.completed
-                ? "Review learning"
-                : a?.started
-                  ? "Continue learning"
-                  : "Start learning"}
-            </a>
-            {a && (
-              <span>
-                <CalendarDays size={15} /> Due {date(a.due)}
-              </span>
-            )}
-          </div>
-        </div>
-        <Emblem />
-      </div>
-      <div className="section-head">
-        <h2>My learning overview</h2>
-      </div>
-      <div className="stats">
-        {[
-          [BookOpen, "Assigned training", courses.length, "training"],
-          [ClipboardCheck, "Assessments due", checks, "assessments"],
-          [Medal, "Badges earned", h.certificates.length, "achievements"],
-        ].map(([Icon, label, n, target], i) => {
-          const I = Icon as typeof BookOpen;
-          return (
-            <a className="card stat" key={i} href={"#" + target}>
-              <span className={"square s" + i}>
-                <I />
-              </span>
-              <div>
-                <b>{String(n).padStart(2, "0")}</b>
-                <small>{String(label)}</small>
-              </div>
-            </a>
-          );
-        })}
-      </div>
-      <div className="dash-grid">
-        <section>
-          <div className="section-head">
-            <h2>Knowledge Hub</h2>
-            <a href="#knowledge">View all</a>
-          </div>
-          <div className="articles">
-            {h.docs
-              .filter((d) => d.kind === "article")
-              .slice(0, 2)
-              .map((d, i) => (
-                <a key={d.id} href={"#read/" + d.id} className="article card">
-                  <Art variant={i} />
-                  <div>
-                    <small className="category">{d.category}</small>
-                    <h3>{d.title}</h3>
-                    <p>{d.summary}</p>
-                  </div>
-                </a>
-              ))}
-            {!h.docs.some((d) => d.kind === "article") && (
-              <Empty>No published articles yet.</Empty>
-            )}
-          </div>
-        </section>
-        <section>
-          <div className="section-head">
-            <h2>Noticeboard</h2>
-          </div>
-          <div className="card notice">
-            {news && (
-              <a href={"#read/" + news.id}>
-                <Megaphone />
-                <small className="category">Announcement</small>
-                <h3>{news.title}</h3>
-                <p>{news.summary}</p>
-              </a>
-            )}
-            {tip && (
-              <a href={"#read/" + tip.id}>
-                <Lightbulb />
-                <small className="category">Awareness tip</small>
-                <p>{tip.summary}</p>
-              </a>
-            )}
-            {!tip && !news && <p>No current notices.</p>}
-          </div>
-        </section>
-      </div>
-    </>
-  );
-}
-function Library({ h, kind }: { h: Home; kind: string }) {
-  const [q, Q] = useState(""),
-    [cat, C] = useState("");
-  const all = h.docs.filter((d) => d.kind === kind);
-  const list = all.filter(
-    (d) =>
-      (!cat || d.category === cat) &&
-      (d.title + " " + d.summary).toLowerCase().includes(q.toLowerCase()),
-  );
-  return (
-    <>
-      <Intro
-        title={
-          kind === "policy"
-            ? "Policies & Guidelines"
-            : kind === "article"
-              ? "Knowledge Hub"
-              : "Announcements"
-        }
-      />
-      <div className="toolbar">
-        <label className="searchbox">
-          <Search size={18} />
-          <input
-            aria-label="Search publications"
-            placeholder="Search by title or keyword"
-            value={q}
-            onChange={(e) => Q(e.target.value)}
-          />
-        </label>
-        <select
-          aria-label="Filter category"
-          value={cat}
-          onChange={(e) => C(e.target.value)}
-        >
-          <option value="">All categories</option>
-          {[...new Set(all.map((d) => d.category))].map((v) => (
-            <option key={v}>{v}</option>
-          ))}
-        </select>
-      </div>
-      <div className="articles library">
-        {list.map((d, i) => (
-          <a href={"#read/" + d.id} key={d.id} className="card article">
-            {kind === "article" && <Art variant={i} />}
-            <div>
-              <small className="category">{d.category}</small>
-              <h3>{d.title}</h3>
-              <p>{d.summary}</p>
-              <small>
-                Version {d.revision} · {date(d.publish_at)}
-                {d.needs_ack
-                  ? d.acknowledged
-                    ? " · Acknowledged"
-                    : " · Acknowledgment due"
-                  : ""}
-              </small>
-            </div>
-          </a>
-        ))}
-      </div>
-      {!list.length && <Empty>No matching publications.</Empty>}
-    </>
-  );
-}
-function Reader({ id, reload }: { id: string; reload: () => Promise<void> }) {
-  const [d, D] = useState<Doc | null>(null),
-    [err, E] = useState("");
-  useEffect(() => {
-    api<Doc>("/api/content/" + id)
-      .then(D)
-      .catch((e) => E(e.message));
-  }, [id]);
-  if (!d) return <p role="status">{err || "Loading publication…"}</p>;
-  return (
-    <article className="reader">
-      <small className="category">{d.category}</small>
-      <Intro title={d.title} desc={d.summary} />
-      <div className="byline">
-        {d.owner_name} · {date(d.publish_at)} · Version {d.revision} ·{" "}
-        {d.classification}
-      </div>
-      <div className="prose">{d.body}</div>
-      {d.reference && (
-        <p>
-          <a href={d.reference} target="_blank" rel="noreferrer">
-            Open approved reference <ExternalLink size={14} />
-          </a>
-        </p>
-      )}
-      {d.needs_ack && (
-        <button
-          className="primary"
-          disabled={d.acknowledged}
-          onClick={async () => {
-            try {
-              await api("/api/content/" + id + "/acknowledge", {});
-              D({ ...d, acknowledged: true });
-              await reload();
-            } catch (e) {
-              E((e as Error).message);
-            }
-          }}
-        >
-          {d.acknowledged
-            ? "Acknowledgment recorded"
-            : "I acknowledge this version"}
-        </button>
-      )}
-      {err && <p role="alert">{err}</p>}
-    </article>
-  );
-}
 function App() {
   const [h, H] = useState<Home | null>(null),
     [local, L] = useState<boolean | null>(null),
@@ -422,6 +177,9 @@ function App() {
     [q, Q] = useState(""),
     [theme, T] = useState(localStorage.getItem("isecure-theme") || "system");
   const [page, id] = path.split("/");
+  const [prefs, savePrefs] = usePrefs(
+    (h?.person as { id?: string } | undefined)?.id,
+  );
   const reload = async () => {
     H(await api<Home>("/api/home"));
     Exp(false);
@@ -487,7 +245,7 @@ function App() {
     "Workspace";
   const alerts = [
     ...h.enrollments
-      .filter((a) => !a.completed)
+      .filter((a) => prefs.training && !a.completed)
       .map((a) => ({
         title: a.title,
         meta: "Due " + date(a.due),
@@ -495,7 +253,9 @@ function App() {
       })),
     ...h.docs
       .filter(
-        (d) => d.kind === "announcement" || (d.needs_ack && !d.acknowledged),
+        (d) =>
+          (prefs.announcements && d.kind === "announcement") ||
+          (d.needs_ack && !d.acknowledged),
       )
       .map((d) => ({
         title: d.title,
@@ -527,95 +287,36 @@ function App() {
       >
         Skip to content
       </a>
-      {menu && (
-        <button
-          className="scrim"
-          aria-label="Close navigation"
-          onClick={() => M(false)}
-        />
-      )}
-      <aside className={menu ? "open" : ""}>
-        <a href="#home" className="brand-link">
-          <Brand />
-        </a>
-        <div className="org">iSupport Worldwide</div>
-        <div className="nav-caption">Workspace</div>
-        <nav>
-          {nav.map(([key, title, I]) => (
-            <a
-              key={key}
-              aria-current={page === key ? "page" : undefined}
-              href={"#" + key}
-              className={page === key ? "selected" : ""}
-            >
-              <I size={18} />
-              {title}
-            </a>
-          ))}
-        </nav>
-        {!!h.person.roles.length && (
-          <div className="admin-link">
-            <a href="#admin">
-              <SlidersHorizontal size={18} />
-              Administration
-            </a>
-          </div>
-        )}
-        <div className="sidebar-bottom">
-          <ShieldCheck size={18} />
-          <span>Think. Spot. Secure.</span>
-        </div>
-      </aside>
+      <Navigation
+        h={h}
+        path={path}
+        panel={(p) => {
+          Q("");
+          F(p);
+        }}
+      />
       <div className="workspace">
-        <header>
-          <button
-            className="icon mobile"
-            onClick={() => M(!menu)}
-            aria-label="Toggle navigation"
-          >
-            <Menu />
-          </button>
-          <span className="crumb">
-            Workspace <ChevronRight size={14} /> <strong>{label}</strong>
-          </span>
-          <div className="tools">
-            <button
-              className="search-launch"
-              aria-label="Search workspace"
-              onClick={() => {
-                Q("");
-                F("Search workspace");
-              }}
-            >
-              <Search size={17} />
-              <span>Search workspace</span>
-            </button>
-            <button
-              className="icon"
-              aria-label="Notifications"
-              onClick={() => F("Notifications")}
-            >
-              <Bell size={19} />
-            </button>
-            <button
-              className="avatar"
-              aria-label="Account and appearance"
-              onClick={() => F("Account and appearance")}
-            >
-              {h.person.name
-                .split(" ")
-                .map((s) => s[0])
-                .join("")}
-            </button>
-          </div>
-        </header>
         <main id="main" tabIndex={-1} className="content" key={path}>
-          {page === "home" ? (
+          {page === "settings" ? (
+            <Settings
+              h={h}
+              prefs={prefs}
+              save={savePrefs}
+              theme={theme}
+              T={T}
+            />
+          ) : page === "analytics" &&
+            h.person.roles.some((r) => r === "admin" || r === "auditor") ? (
+            <>
+              <Intro title="Compliance analytics" />
+              <Trends />
+            </>
+          ) : page === "home" ? (
             <Dashboard h={h} />
           ) : page === "learn" ? (
             <Learning id={id} reload={reload} />
           ) : page === "read" ? (
-            <Reader id={id} reload={reload} />
+            <Reader id={id} h={h} reload={reload} />
           ) : ["training", "assessments"].includes(page) ? (
             <>
               <Intro title={label} />
@@ -712,7 +413,7 @@ function App() {
           )}
         </main>
         <footer>
-          iSupport Worldwide{" "}
+          {(h as Home & { brand?: string }).brand || "iSupport Worldwide"}{" "}
           <span>
             {local ? "Local development · Sample content" : "iSecure Hub"}
           </span>
@@ -720,18 +421,13 @@ function App() {
       </div>
       {panel && (
         <Modal title={panel} close={() => F("")}>
-          {panel === "Account and appearance" ? (
+          {panel === "Account" ? (
             <>
               <h3>{h.person.name}</h3>
               <p>{h.person.roles.join(", ") || "Employee"}</p>
-              <label>
-                Appearance
-                <select value={theme} onChange={(e) => T(e.target.value)}>
-                  <option value="system">System preference</option>
-                  <option value="light">Light</option>
-                  <option value="dark">Dark</option>
-                </select>
-              </label>
+              <a className="result" href="#settings" onClick={() => F("")}>
+                Settings
+              </a>{" "}
               <button
                 onClick={async () => {
                   try {

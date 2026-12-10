@@ -1,0 +1,112 @@
+.course-editor {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+.course-editor > fieldset,
+.course-editor .editor-panel {
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.85rem;
+}
+.course-editor label {
+  display: grid;
+  gap: 0.3rem;
+}
+.course-editor label > svg {
+  display: none;
+}
+.course-editor input:not([type="radio"]),
+.course-editor select,
+.course-editor textarea {
+  width: 100%;
+  min-width: 0;
+}
+.course-editor textarea {
+  min-height: 5.4rem;
+}
+.draft-ribbon,
+.editor-switches,
+.editor-actions,
+.course-editor .order-controls {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.draft-ribbon {
+  justify-content: space-between;
+}
+.draft-ribbon span {
+  border: 1px solid currentColor;
+  border-radius: 1rem;
+  padding: 0.12rem 0.7rem;
+  font-weight: 600;
+}
+.editor-switches {
+  border-bottom: 1px solid var(--line, #b9c7ce);
+  padding-bottom: 0.55rem;
+}
+.editor-switches button[aria-pressed="true"] {
+  background: #163c58;
+  border-color: #163c58;
+  color: white;
+}
+.course-editor .module-select {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 0.75rem;
+}
+.course-editor .lesson-editor,
+.course-editor .learner-preview details,
+.asset-upload {
+  border: 1px solid var(--line, #bbc8cd);
+  padding: 0.75rem;
+  border-radius: 0.7rem;
+  margin-block: 0.45rem;
+}
+.course-editor details[open] > summary {
+  margin-bottom: 0.8rem;
+}
+.course-editor summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+.course-editor .lesson-editor > * + *,
+.course-editor .asset-upload form > * + * {
+  margin-top: 0.7rem;
+}
+.course-editor .lesson-editor summary span[draggable] {
+  cursor: grab;
+  vertical-align: middle;
+}
+.course-editor .order-controls button {
+  padding: 0.3rem 0.65rem;
+}
+.course-editor video {
+  display: block;
+  max-width: 100%;
+  width: 100%;
+  background: #102735;
+  border-radius: 0.6rem;
+}
+.editor-actions {
+  border-top: 1px solid var(--line, #b8c8ce);
+  padding-top: 0.9rem;
+}
+.course-editor > p,
+.course-editor .note {
+  margin: 0;
+}
+@media (max-width: 520px) {
+  .course-editor .module-select {
+    grid-template-columns: 1fr;
+  }
+  .editor-actions button {
+    flex: 1 1 auto;
+  }
+}

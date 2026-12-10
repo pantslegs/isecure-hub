@@ -1,0 +1,1 @@
+try { const theme = localStorage.getItem('isecure-theme'); document.documentElement.dataset.theme = ['light','dark'].includes(theme) ? theme : 'system'; } catch { document.documentElement.dataset.theme = 'system'; }

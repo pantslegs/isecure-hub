@@ -12,7 +12,7 @@ import {
   DeleteObjectCommand,
 } from "@aws-sdk/client-s3";
 import { z } from "zod";
-import type { FastifyInstance } from "fastify";
+import type { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
 import { audit } from "./db.ts";
 import { user, type Context } from "./auth.ts";
 import { check, Problem } from "./rules.ts";
@@ -220,4 +220,46 @@ export function mediaRoutes(app: FastifyInstance, c: Context) {
       return { asset, seconds: v.seconds };
     },
   );
+}
+
+export async function servePrivateMedia(
+  c: Context,
+  req: FastifyRequest,
+  rep: FastifyReply,
+  asset: string,
+  kind: string,
+) {
+  const name = kind === "captions" ? asset.replace(/\.[^.]+$/, ".vtt") : asset;
+  check(/^[\w-]+\.(webm|mp4|vtt)$/.test(name), 404, "Media unavailable.");
+  const file = await privateFile(c, name),
+    size = file.size;
+  rep
+    .type(
+      kind === "captions"
+        ? "text/vtt"
+        : name.endsWith(".webm")
+          ? "video/webm"
+          : "video/mp4",
+    )
+    .header("Accept-Ranges", "bytes");
+  if (!req.headers.range)
+    return rep.header("Content-Length", size).send(await file.read());
+  const range = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range);
+  if (!range)
+    return rep
+      .code(416)
+      .header("Content-Range", "bytes */" + size)
+      .send();
+  const first = Number(range[1]),
+    last = range[2] ? Math.min(size - 1, Number(range[2])) : size - 1;
+  if (first > last || first >= size)
+    return rep
+      .code(416)
+      .header("Content-Range", "bytes */" + size)
+      .send();
+  return rep
+    .code(206)
+    .header("Content-Length", last - first + 1)
+    .header("Content-Range", `bytes ${first}-${last}/${size}`)
+    .send(await file.read([first, last]));
 }

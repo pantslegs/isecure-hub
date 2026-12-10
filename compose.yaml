@@ -34,4 +34,3 @@ services:
         condition: service_healthy
 volumes:
   pgdata:
-

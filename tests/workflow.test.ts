@@ -11,7 +11,7 @@ import { seed, demoIds } from "../src/seed.ts";
 import { appFor } from "../src/app.ts";
 import { hash, type Context } from "../src/auth.ts";
 import { tick } from "../src/worker.ts";
-import { randomBytes } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 let db: Store,
   app: FastifyInstance,
   folder: string,
@@ -147,7 +147,7 @@ test("two-person review, durable scheduled publication and duplicate delivery", 
   const path = "/api/admin/content/" + id + "/state";
   assert.equal((await req("employee", "/api/content/" + id)).statusCode, 404);
   assert.equal(
-    (await req("editor", path, { action: "publish" })).statusCode,
+    (await req("employee", path, { action: "publish" })).statusCode,
     403,
   );
   for (const [role, action] of [
@@ -380,7 +380,7 @@ test("PDF evidence, scanned media gate and self-role protection", async () => {
   assert.equal(
     (
       await req("system", "/api/admin/people/" + demoIds.system + "/roles", {
-        roles: ["compliance"],
+        roles: ["admin"],
         approval: "sample approval",
       })
     ).statusCode,
@@ -391,9 +391,70 @@ test("PDF evidence, scanned media gate and self-role protection", async () => {
       await req(
         "employee",
         "/api/admin/people/" + demoIds.employee + "/roles",
-        { roles: ["system"], approval: "sample approval" },
+        { roles: ["admin"], approval: "sample approval" },
       )
     ).statusCode,
     403,
   );
+});
+
+test("training drafts preserve published versions and reject stale edits", async () => {
+  await db.rows("UPDATE people SET active=true WHERE id=$1", [demoIds.trainer]);
+  const home = (await req("employee", "/api/home")).json();
+  const published = home.enrollments.find(
+    (entry: { kind: string }) => entry.kind === "course",
+  );
+  const definition = (
+    await req("trainer", "/api/admin/versions/" + published.version)
+  ).json();
+  definition.title = "Drafted security essentials";
+  const draftId = randomUUID();
+  const route = "/api/admin/course-drafts/" + draftId;
+  assert.equal(
+    (await req("employee", route, { revision: 0, definition })).statusCode,
+    403,
+  );
+  const first = await req("trainer", route, { revision: 0, definition });
+  assert.equal(first.statusCode, 200, first.body);
+  definition.title = "Drafted security essentials, revised";
+  const second = await req("trainer", route, {
+    revision: first.json().revision,
+    definition,
+  });
+  assert.equal(second.statusCode, 200, second.body);
+  assert.equal(
+    (
+      await req("trainer", route, {
+        revision: first.json().revision,
+        definition: { ...definition, title: "Stale overwrite" },
+      })
+    ).statusCode,
+    409,
+  );
+  const stateRoute = route + "/state";
+  const archived = await req("trainer", stateRoute, {
+    revision: second.json().revision,
+    action: "archive",
+  });
+  const restored = await req("trainer", stateRoute, {
+    revision: archived.json().revision,
+    action: "restore",
+  });
+  const released = await req("trainer", stateRoute, {
+    revision: restored.json().revision,
+    action: "publish",
+  });
+  assert.equal(released.statusCode, 200, released.body);
+  const [latest] = await db.rows(
+    "SELECT v.revision,v.title FROM versions v WHERE v.id=$1",
+    [released.json().published_version],
+  );
+  const [original] = await db.rows(
+    "SELECT revision,title FROM versions WHERE id=$1",
+    [published.version],
+  );
+  assert.equal(original.revision, 1);
+  assert.ok(latest.revision > original.revision);
+  assert.equal(latest.title, definition.title);
+  assert.notEqual(original.title, latest.title);
 });

@@ -44,10 +44,14 @@ function Player({
     chain = useRef(Promise.resolve()),
     last = useRef(0),
     marked = useRef(l.completed);
+  const [metadata, setMetadata] = useState({ description: "", sample: false });
   const route = "/api/enroll/" + eid + "/lesson/" + l.id;
   useEffect(() => {
-    api<{ transcript: string }>(route)
-      .then((v) => T(v.transcript))
+    api<{ transcript: string; description: string; sample: boolean }>(route)
+      .then((v) => {
+        T(v.transcript);
+        setMetadata(v);
+      })
       .catch((e) => E(e.message));
   }, [route]);
   function send(begin = false) {
@@ -80,6 +84,8 @@ function Player({
   }
   return (
     <Modal title={l.title} close={close}>
+      {metadata.sample && <p className="note">Demonstration video</p>}
+      {metadata.description && <p>{metadata.description}</p>}
       <video
         ref={media}
         controls
@@ -158,6 +164,12 @@ export function Learning({
       .then(D)
       .catch((e) => E(e.message));
   }, [route]);
+  const milestone = window.location.hash.split("/")[2];
+  const readyToFocus = Boolean(data);
+  useEffect(() => {
+    if (!readyToFocus || !milestone) return;
+    document.getElementById("milestone-" + milestone)?.focus();
+  }, [readyToFocus, milestone]);
   async function open(scope: string) {
     E("");
     R("");
@@ -230,8 +242,12 @@ export function Learning({
       )}
       {!quiz && err && <p role="alert">{err}</p>}
       {modules.map((m: Module) => (
-        <details className="module" key={m.id} open={m.unlocked && !m.passed}>
-          <summary>
+        <details
+          className="module"
+          key={m.id}
+          open={m.id === milestone || (m.unlocked && !m.passed)}
+        >
+          <summary id={"milestone-" + m.id}>
             <span className={"module-number " + (m.passed ? "passed" : "")}>
               {m.passed ? (
                 <CheckCircle2 />
@@ -284,7 +300,7 @@ export function Learning({
           </div>
         </details>
       ))}
-      <section className="card text-card">
+      <section id="milestone-final" tabIndex={-1} className="card text-card">
         <ClipboardCheck />
         <h2>
           {a.kind === "course" ? "Final examination" : "Knowledge assessment"}

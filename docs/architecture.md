@@ -12,16 +12,13 @@ The publishing worker locks due jobs with SKIP LOCKED. State transition, audit e
 
 ## Permission matrix
 
-| Role | Additional capabilities beyond personal employee access |
-|---|---|
-| Employee | Assigned learning and scores, audience-approved content, personal acknowledgments and certificates |
-| Content editor | Preview, draft, revise and submit editorial content across the organization |
-| Training administrator | Read protected banks, create versions, manage learning media, assign and renew training |
-| Security and compliance administrator | Training administration, content review and publication, policy management, roster eligibility, organization-wide reporting and audit |
-| System administrator | Technical settings, explicit grants to other identities and audit |
-| Auditor | Organization-wide evidence, employee-level reports and exports, read-only |
+| Role          | Additional capabilities beyond personal employee access                                                                                                           |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Employee      | Assigned learning and scores, audience-approved content, personal acknowledgments and certificates                                                                |
+| Administrator | All learning, assessment, publication, policy, roster, role management, analytics, export, audit and integration settings. Also retains personal employee access. |
+| Auditor       | Organization-wide read-only reporting, evidence exports and audit.                                                                                                |
 
-These administrative grants are organization-wide. Assign auditor access only to personnel approved for employee-level evidence. Department-scoped auditor roles require additional implementation. Only explicit grants add capabilities. Role changes require a recent session, an approval reference and an independent administrator for changes to one's own privileges. Changing eligibility or grants revokes target sessions.
+Migration 004 consolidates explicit legacy administrative grants, records the prior role names, and expires affected sessions. Employees with no privileged grants retain employee-only access. No role is inferred from identity attributes. Role changes require a recent session and an approval reference. Self-grants are refused. Independent publication review is the default. A recently authenticated administrator can enable author approval under Settings.
 
 ## Data model
 
